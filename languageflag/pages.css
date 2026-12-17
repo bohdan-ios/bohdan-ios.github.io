@@ -1,0 +1,47 @@
+:root {
+    color-scheme: light dark;
+    --paper: #fbfbff;
+    --ink: #19192d;
+    --muted: #54566c;
+    --line: #dedfea;
+    --accent: #4943b4;
+    --tint: #efefff;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #151520;
+        --ink: #f2f2ff;
+        --muted: #c0bfd2;
+        --line: #383847;
+        --accent: #b9b8ff;
+        --tint: #262640;
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: auto;
+    padding: 0 1.25rem;
+    max-width: 48rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+header, footer, nav, .brand { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.25rem; }
+header, footer { justify-content: space-between; padding: 1.25rem 0; font-size: .95rem; }
+header { border-bottom: 1px solid var(--line); }
+.brand { gap: .55rem; color: var(--ink); font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+nav [aria-current] { font-weight: 600; color: var(--ink); }
+main { margin: clamp(2rem, 7vw, 4rem) 0; }
+h1, h2 { line-height: 1.2; letter-spacing: -.035em; }
+h1 { font-size: clamp(2.1rem, 7vw, 3.4rem); margin: 0 0 .5rem; }
+h2 { font-size: 1.35rem; margin: 2rem 0 .5rem; }
+p { margin: .5rem 0; }
+.lead { font-size: 1.2rem; }
+aside { background: var(--tint); padding: 1rem 1.25rem; border-radius: 1rem; margin: 1.6rem 0; }
+aside a { font-weight: 600; }
+time, footer { color: var(--muted); font-size: .925rem; }
+footer { border-top: 1px solid var(--line); margin-bottom: 1rem; }

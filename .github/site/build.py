@@ -21,7 +21,7 @@ URLS = {
     "https://your-domain.com/": "https://languageflag.bohdanios.com/",
 }
 ALLOW = {
-    "bohdanios": ["index.html", "styles.css", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets"],
+    "bohdanios": ["index.html", "styles.css", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets", "languageflag"],
     "languageflag": ["index.html", "styles.css", "main.js", "app-icon.png", "macos-wallpaper.png", "flags"],
     "quickopenapp": ["index.html", "styles.css", "app-icon.png"],
     "scrcpy": ["index.html"],
@@ -54,7 +54,7 @@ def build(site, source, output, cdn):
             text = path.read_text(encoding="utf-8")
             for old, new in URLS.items():
                 text = text.replace(old, new)
-            if site == "bohdanios" and path.name == "index.html":
+            if site == "bohdanios" and path == output / "index.html":
                 # Both desktop and mobile entries were disabled; link to the actual landing page.
                 pattern = r'<button class="dock-icon disabled" data-tooltip="QuickOpenApp \(Coming Soon\)"\s+aria-label="QuickOpenApp — coming soon" aria-disabled="true">([\s\S]*?)</button>'
                 text, n = re.subn(pattern, r'<a class="dock-icon" data-tooltip="QuickOpenApp" aria-label="Visit QuickOpenApp website" href="https://quickopenapp.bohdanios.com/">\1</a>', text)
@@ -65,7 +65,9 @@ def build(site, source, output, cdn):
             path.write_text(text, encoding="utf-8")
     domain = DOMAINS[site]
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{domain}/sitemap.xml\n")
-    (output / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://{domain}/</loc></url></urlset>\n')
+    pages = sorted(path.parent.relative_to(output).as_posix() for path in output.rglob("index.html"))
+    urls = "".join(f"<url><loc>https://{domain}/{page + '/' if page != '.' else ''}</loc></url>" for page in pages)
+    (output / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     # Serve local production CSS rather than Tailwind's development CDN.
     index = output / "index.html"
     html = index.read_text()
