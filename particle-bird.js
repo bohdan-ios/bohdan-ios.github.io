@@ -32,7 +32,7 @@
         imageLoaded = true;
         resize(); // reinit with image data
     };
-    birdImg.src = 'assets/bird-painting.png';
+    birdImg.src = 'assets/bird-painting.webp';
 
     function getTargetPointsFromImage(cx, cy, scale) {
         if (!imageLoaded || !birdImageData) return [];

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 from build import build, DOMAINS
+from version_assets import version_assets
 
 site, source = sys.argv[1:]
 root = Path(os.environ['RUNNER_TEMP'])
@@ -17,6 +18,7 @@ if ('rel="canonical" href="https://' + DOMAINS[site] + '/"') not in html:
     raise ValueError('Wrong canonical URL')
 if any(x in html for x in ('cdn.tailwindcss.com', 'bohdan-ios.github.io', 'your-domain.com')):
     raise ValueError('Unconverted development URL')
+version_assets(output)
 files = {
     path.relative_to(output).as_posix(): base64.b64encode(path.read_bytes()).decode('ascii')
     for path in sorted(output.rglob('*')) if path.is_file()
