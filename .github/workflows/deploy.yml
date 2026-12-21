@@ -31,14 +31,16 @@ jobs:
           latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [[ "$latest" == "$GITHUB_SHA" ]]; then echo 'current=yes' >> "$GITHUB_OUTPUT"; fi
 
-      - name: Publish over restricted SSH and verify HTTPS
+      - name: Publish over restricted SSH
         if: steps.head.outputs.current == 'yes'
         env:
           DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+          HOST: ${{ vars.SITE_SSH_HOST }}
           PORT: ${{ vars.SITE_SSH_PORT }}
         shell: bash
         run: |
           set -euo pipefail
+          : "${HOST:?Configure SITE_SSH_HOST with the direct origin address}"
           umask 077
           key=$(mktemp)
           trap 'rm -f -- "$key"' EXIT
@@ -48,6 +50,27 @@ jobs:
           ssh -T -F /dev/null -i "$key" -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes \
             -o ClearAllForwardings=yes -o ForwardAgent=no -o ConnectTimeout=15 \
             -o HostKeyAlias=site-origin -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" sitepublish@bohdanios.com \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "sitepublish@$HOST" \
             "deploy $GITHUB_SHA" < "$RUNNER_TEMP/site.json"
-          curl -fsS --max-time 20 --retry 2 https://bohdanios.com/ | cmp - "$RUNNER_TEMP/public/index.html"
+
+      - name: Purge Cloudflare pages when configured
+        if: steps.head.outputs.current == 'yes'
+        env:
+          CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: python3 -I -B .github/site/purge.py bohdanios.com
+
+      - name: Verify public HTTPS against the build
+        if: steps.head.outputs.current == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for delay in 0 2 5 10 20; do
+            sleep "$delay"
+            if curl -q -fsS --compressed --max-time 20 https://bohdanios.com/ | cmp -s - "$RUNNER_TEMP/public/index.html"; then
+              echo "Verified https://bohdanios.com/ at $GITHUB_SHA"
+              exit 0
+            fi
+          done
+          echo "::error::Public HTML does not match this release"
+          exit 1
