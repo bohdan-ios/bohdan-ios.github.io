@@ -1,0 +1,211 @@
+/* The window keeps its title bar. Only the playfield shrinks on short screens. */
+.game-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    color: white;
+    background: #0d1b2a;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.game-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.game-container :focus-visible {
+    outline: 3px solid #87caff;
+    outline-offset: -3px;
+}
+
+.runner-controls {
+    display: none;
+}
+
+@media (any-pointer: coarse) {
+    .runner-controls {
+        display: flex;
+        flex: none;
+        gap: 8px;
+        padding: 6px 10px;
+        background: #171f30;
+    }
+
+    .runner-controls button {
+        flex: 1;
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: #324967;
+        color: white;
+        font: 600 14px system-ui, sans-serif;
+        touch-action: none;
+        -webkit-touch-callout: none;
+    }
+
+    .runner-controls button:active { background: #436c9d; }
+}
+
+/* Bug Squasher */
+#bugSquasherGame { background: #1e1e2e; }
+
+.bs-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.bs-score { color: #50fa7b; }
+.bs-timer { color: #ff91d0; }
+
+.bs-game-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    cursor: crosshair;
+}
+
+/* Keep both ends of each crawl within the playfield, even after a resize. */
+.bs-bug {
+    --w: min(30%, 116px);
+    --h: min(100%, 60px);
+    position: absolute;
+    left: calc(var(--x) * (100% - var(--w)));
+    top: calc(var(--y) * (100% - var(--h)));
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    animation: bugCrawl 3s ease-in-out infinite alternate;
+    transition: transform .15s, opacity .3s;
+}
+
+.bs-bug-emoji {
+    font-size: 30px;
+    line-height: 1.2;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
+}
+
+.bs-bug-label {
+    font: 10px/1.3 'SF Mono', monospace;
+    color: #ffabab;
+    background: #4d293d;
+    padding: 2px 4px;
+    border-radius: 4px;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bs-feature .bs-bug-label {
+    color: #50fa7b;
+    background: #244638;
+}
+
+.bs-bug kbd {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    color: white;
+    font: 600 12px/1.4 monospace;
+}
+
+.bs-squashed {
+    transform: scale(0) rotate(45deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+@keyframes bugCrawl {
+    to {
+        left: clamp(0px, calc(var(--x) * (100% - var(--w)) + var(--dx)), 100% - var(--w));
+        top: clamp(0px, calc(var(--y) * (100% - var(--h)) + var(--dy)), 100% - var(--h));
+    }
+}
+
+.bs-float-text {
+    position: absolute;
+    font: 700 14px monospace;
+    pointer-events: none;
+    animation: floatUp .8s ease-out forwards;
+    z-index: 1;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+    white-space: nowrap;
+}
+
+@keyframes floatUp {
+    to { opacity: 0; transform: translateY(-30px); }
+}
+
+.bs-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(30 30 46 / 95%);
+    display: flex;
+    overflow: auto;
+    padding: 10px;
+}
+
+.bs-overlay[hidden] { display: none; }
+.bs-overlay-content { text-align: center; margin: auto; }
+.bs-overlay-emoji { font-size: 50px; line-height: 1.3; }
+.bs-overlay-content h3 { font-size: 24px; color: white; margin: 6px 0; }
+.bs-overlay-content p { font-size: 14px; color: #c6cdde; margin: 6px 0; }
+.bs-overlay-content .bs-hint { font-size: 13px; line-height: 1.5; }
+.bs-overlay-content .bs-final-score { font-size: 20px; font-weight: 700; color: #50fa7b; }
+
+.bs-start-btn {
+    margin-top: 12px;
+    padding: 12px 28px;
+    min-height: 44px;
+    background: linear-gradient(135deg, #485fc0, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgb(102 126 234 / 40%);
+}
+
+.bs-start-btn:hover { filter: brightness(1.1); }
+
+@media (max-height: 430px) {
+    .bs-overlay-emoji { display: none; }
+    .bs-start-btn { margin-top: 4px; }
+    .bs-hud { padding-block: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-bug, .bs-float-text { animation: none; transition: none; }
+}
+
+.bs-paused .bs-bug,
+.bs-paused .bs-float-text {
+    animation-play-state: paused;
+}

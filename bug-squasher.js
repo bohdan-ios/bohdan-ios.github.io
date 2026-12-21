@@ -5,9 +5,8 @@
     var gameActive = false;
     var score = 0;
     var timeLeft = 30;
-    var spawnInterval = null;
-    var timerInterval = null;
-    var bugs = [];
+    var paused = false;
+    var pending = new Set();
 
     var ERROR_MESSAGES = [
         'EXC_BAD_ACCESS',
@@ -35,156 +34,163 @@
     ];
 
     function createUI() {
-        container.innerHTML = '';
-        container.className = 'game-container bug-squasher-container';
-
-        // HUD
-        var hud = document.createElement('div');
-        hud.className = 'bs-hud';
-        hud.innerHTML =
-            '<div class="bs-score">Score: <span id="bsScore">0</span></div>' +
-            '<div class="bs-timer">⏱ <span id="bsTimer">30</span>s</div>';
-        container.appendChild(hud);
-
-        // Game area
-        var area = document.createElement('div');
-        area.className = 'bs-game-area';
-        area.id = 'bsGameArea';
-        container.appendChild(area);
-
-        // Start overlay
-        var overlay = document.createElement('div');
-        overlay.className = 'bs-overlay';
-        overlay.id = 'bsOverlay';
-        overlay.innerHTML =
-            '<div class="bs-overlay-content">' +
-            '<div class="bs-overlay-emoji">🐛</div>' +
+        stopGame();
+        score = 0;
+        timeLeft = 30;
+        container.innerHTML =
+            '<div class="bs-hud">' +
+            '<div class="bs-score">Score: <span id="bsScore" aria-live="polite">0</span></div>' +
+            '<div class="bs-timer">⏱ <span id="bsTimer">30</span>s</div></div>' +
+            '<div class="bs-game-area" id="bsGameArea" role="group" tabindex="-1" ' +
+            'aria-label="Press a bug’s number to squash it. Avoid butterflies."></div>' +
+            '<div class="bs-overlay" id="bsOverlay"><div class="bs-overlay-content">' +
+            '<div class="bs-overlay-emoji" aria-hidden="true">🐛</div>' +
             '<h3>Bug Squasher</h3>' +
             '<p>Xcode Debug Console</p>' +
-            '<p class="bs-hint">Click bugs to squash them!<br>Avoid the 🦋 features — they\'re not bugs!</p>' +
-            '<button class="bs-start-btn" id="bsStartBtn">▶ Build & Run</button>' +
-            '</div>';
-        container.appendChild(overlay);
+            '<p class="bs-hint">Tap a bug or press its number.<br>Avoid 🦋 features. Score 10 in 30 seconds.</p>' +
+            '<button class="bs-start-btn" id="bsStartBtn" type="button">▶ Build &amp; Run</button>' +
+            '</div></div>';
+        var area = document.getElementById('bsGameArea');
+        area.addEventListener('keydown', function (e) {
+            if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !/^[1-5]$/.test(e.key)) return;
+            var target = area.querySelector('[data-key="' + e.key + '"]');
+            if (target) target.click();
+        });
+        enableStart(true);
+    }
+
+    function enableStart(focused) {
+        var start = document.getElementById('bsStartBtn');
+        start.addEventListener('click', startGame, { once: true });
+        if (focused) {
+            start.focus({ preventScroll: true });
+        }
+    }
+
+    // Each pending callback keeps its remaining time while the window is minimized.
+    function arm(task) {
+        task.started = performance.now();
+        task.id = setTimeout(function () {
+            pending.delete(task);
+            task.run();
+        }, task.remaining);
+    }
+
+    function schedule(run, remaining) {
+        var task = { run: run, remaining: remaining };
+        pending.add(task);
+        arm(task);
+    }
+
+    function pause() {
+        if (!gameActive || paused) return;
+        paused = true;
+        container.classList.add('bs-paused');
+        var now = performance.now();
+        pending.forEach(function (task) {
+            clearTimeout(task.id);
+            task.remaining = Math.max(0, task.remaining - (now - task.started));
+        });
+    }
+
+    function resume() {
+        if (!gameActive) {
+            document.getElementById('bsStartBtn')?.focus({ preventScroll: true });
+            return;
+        }
+        if (!paused) return;
+        paused = false;
+        container.classList.remove('bs-paused');
+        pending.forEach(arm);
+        document.getElementById('bsGameArea').focus({ preventScroll: true });
+    }
+
+    function removeLater(el, delay) {
+        schedule(function () {
+            if (el === document.activeElement) el.parentElement.focus({ preventScroll: true });
+            el.remove();
+        }, delay);
     }
 
     function startGame() {
         score = 0;
         timeLeft = 30;
-        bugs = [];
         gameActive = true;
-
-        var overlay = document.getElementById('bsOverlay');
-        overlay.style.display = 'none';
+        document.getElementById('bsOverlay').hidden = true;
         document.getElementById('bsScore').textContent = '0';
         document.getElementById('bsTimer').textContent = '30';
-        document.getElementById('bsGameArea').innerHTML = '';
-
-        // Spawn bugs
-        spawnInterval = setInterval(function () {
-            if (gameActive) spawnBug();
-        }, 900);
-
-        // Spawn first bug immediately
+        document.getElementById('bsGameArea').focus({ preventScroll: true });
         spawnBug();
+        schedule(countdown, 1000);
+    }
 
-        // Timer
-        timerInterval = setInterval(function () {
-            timeLeft--;
-            var el = document.getElementById('bsTimer');
-            if (el) el.textContent = timeLeft;
-            if (timeLeft <= 0) {
-                endGame();
-            }
-        }, 1000);
+    function countdown() {
+        timeLeft--;
+        document.getElementById('bsTimer').textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+        else schedule(countdown, 1000);
     }
 
     function spawnBug() {
+        schedule(spawnBug, 900);
         var area = document.getElementById('bsGameArea');
-        if (!area) return;
-
-        var isFeature = Math.random() < 0.15; // 15% chance of butterfly
-        var bug = document.createElement('div');
+        var key = 1;
+        while (area.querySelector('[data-key="' + key + '"]')) key++;
+        if (key > 5) return;
+        var isFeature = Math.random() < 0.15;
+        var labels = isFeature ? FEATURE_MESSAGES : ERROR_MESSAGES;
+        var label = labels[Math.floor(Math.random() * labels.length)];
+        var bug = document.createElement('button');
+        bug.type = 'button';
         bug.className = isFeature ? 'bs-bug bs-feature' : 'bs-bug';
-
-        var label = isFeature
-            ? FEATURE_MESSAGES[Math.floor(Math.random() * FEATURE_MESSAGES.length)]
-            : ERROR_MESSAGES[Math.floor(Math.random() * ERROR_MESSAGES.length)];
-
-        bug.innerHTML =
+        bug.dataset.key = key;
+        bug.setAttribute('aria-keyshortcuts', String(key));
+        bug.setAttribute('aria-label', (isFeature ? 'Feature ' : 'Bug ') + key + ', ' + label);
+        bug.innerHTML = '<kbd>' + key + '</kbd>' +
             '<span class="bs-bug-emoji">' + (isFeature ? '🦋' : '🐛') + '</span>' +
             '<span class="bs-bug-label">' + label + '</span>';
 
-        // Random position within game area
-        var maxX = 350;
-        var maxY = 320;
-        var x = Math.random() * maxX;
-        var y = Math.random() * maxY;
-        bug.style.left = x + 'px';
-        bug.style.top = y + 'px';
-
-        // Random movement direction
-        var angle = Math.random() * Math.PI * 2;
-        bug.style.setProperty('--move-x', Math.cos(angle) * 60 + 'px');
-        bug.style.setProperty('--move-y', Math.sin(angle) * 60 + 'px');
-
-        bug.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (!gameActive) return;
-            squashBug(bug, isFeature);
-        });
-
-        area.appendChild(bug);
-        bugs.push(bug);
-
-        // Remove after 3.5s if not clicked
-        setTimeout(function () {
-            if (bug.parentNode) {
-                bug.classList.add('bs-fade-out');
-                setTimeout(function () {
-                    if (bug.parentNode) bug.parentNode.removeChild(bug);
-                }, 300);
-            }
-        }, 3500);
-    }
-
-    function squashBug(bugEl, isFeature) {
-        if (bugEl.classList.contains('bs-squashed')) return;
-        bugEl.classList.add('bs-squashed');
-
-        if (isFeature) {
-            score -= 3;
-            showFloatingText(bugEl, '-3 ❌ That\'s a feature!', '#ff4444');
-        } else {
-            score += 1;
-            showFloatingText(bugEl, '+1 ✅', '#44ff44');
+        // Try to leave room for neighboring targets on a narrow display.
+        var others = area.querySelectorAll('.bs-bug:not(:disabled)');
+        var x, y;
+        for (var attempt = 0; attempt < 10; attempt++) {
+            x = Math.random();
+            y = Math.random();
+            var overlaps = Array.from(others).some(function (other) {
+                return Math.abs(x * (area.clientWidth - other.offsetWidth) - other.offsetLeft) < other.offsetWidth &&
+                    Math.abs(y * (area.clientHeight - other.offsetHeight) - other.offsetTop) < other.offsetHeight;
+            });
+            if (!overlaps) break;
         }
-
-        document.getElementById('bsScore').textContent = score;
-
-        setTimeout(function () {
-            if (bugEl.parentNode) bugEl.parentNode.removeChild(bugEl);
-        }, 400);
-    }
-
-    function showFloatingText(refEl, text, color) {
-        var area = document.getElementById('bsGameArea');
-        var float = document.createElement('div');
-        float.className = 'bs-float-text';
-        float.textContent = text;
-        float.style.color = color;
-        float.style.left = refEl.style.left;
-        float.style.top = refEl.style.top;
-        area.appendChild(float);
-
-        setTimeout(function () {
-            if (float.parentNode) float.parentNode.removeChild(float);
-        }, 1000);
+        var angle = Math.random() * Math.PI * 2;
+        var travel = Math.min(60, area.clientHeight * .12, area.clientWidth * .1);
+        bug.style.setProperty('--x', x);
+        bug.style.setProperty('--y', y);
+        bug.style.setProperty('--dx', Math.cos(angle) * travel + 'px');
+        bug.style.setProperty('--dy', Math.sin(angle) * travel + 'px');
+        bug.addEventListener('click', function () {
+            if (!gameActive || paused || bug.disabled) return;
+            if (document.activeElement === bug) area.focus({ preventScroll: true });
+            bug.disabled = true;
+            bug.classList.add('bs-squashed');
+            score += isFeature ? -3 : 1;
+            document.getElementById('bsScore').textContent = score;
+            var float = document.createElement('div');
+            float.className = 'bs-float-text';
+            float.textContent = isFeature ? '−3 🦋' : '+1 ✅';
+            float.style.color = isFeature ? '#ff8585' : '#62ff85';
+            float.style.left = bug.offsetLeft + 'px';
+            float.style.top = (bug.offsetTop + 20) + 'px';
+            area.appendChild(float);
+            removeLater(float, 800);
+        });
+        area.appendChild(bug);
+        removeLater(bug, 3500);
     }
 
     function endGame() {
-        gameActive = false;
-        clearInterval(spawnInterval);
-        clearInterval(timerInterval);
+        var focused = container.contains(document.activeElement);
+        stopGame();
 
         var overlay = document.getElementById('bsOverlay');
         var success = score >= 10;
@@ -196,36 +202,28 @@
             '<p class="bs-hint">' + (success
                 ? '"Shipped with zero known bugs!" (for now...)'
                 : '"Too many bugs shipped to production 💀"') + '</p>' +
-            '<button class="bs-start-btn" id="bsStartBtn">⟳ Rebuild</button>' +
+            '<button class="bs-start-btn" id="bsStartBtn" type="button">⟳ Rebuild</button>' +
             '</div>';
-        overlay.style.display = 'flex';
-
-        document.getElementById('bsStartBtn').addEventListener('click', startGame);
+        overlay.hidden = false;
+        enableStart(focused);
     }
 
     function stopGame() {
         gameActive = false;
-        clearInterval(spawnInterval);
-        clearInterval(timerInterval);
+        paused = false;
+        container.classList.remove('bs-paused');
+        pending.forEach(function (task) { clearTimeout(task.id); });
+        pending.clear();
+        var area = document.getElementById('bsGameArea');
+        if (area) area.replaceChildren();
     }
 
-    // Initialize
-    createUI();
-    document.getElementById('bsStartBtn').addEventListener('click', startGame);
-
-    // Expose for window system
-    window.BugSquasher = {
-        start: function () {
-            createUI();
-            document.getElementById('bsStartBtn').addEventListener('click', startGame);
-        },
-        stop: stopGame
-    };
+    window.BugSquasher = { start: createUI, stop: stopGame, pause: pause, resume: resume };
 
     // Expose render_game_to_text for testing
     window.render_game_to_text_bug_squasher = function () {
         return JSON.stringify({
-            mode: gameActive ? 'playing' : 'idle',
+            mode: paused ? 'paused' : gameActive ? 'playing' : 'idle',
             score: score,
             timeLeft: timeLeft,
             bugsOnScreen: document.querySelectorAll('.bs-bug:not(.bs-squashed)').length

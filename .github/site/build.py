@@ -21,7 +21,7 @@ URLS = {
     "https://your-domain.com/": "https://languageflag.bohdanios.com/",
 }
 ALLOW = {
-    "bohdanios": ["index.html", "styles.css", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets", "languageflag"],
+    "bohdanios": ["index.html", "styles.css", "games.css", "cv", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets", "languageflag"],
     "languageflag": ["index.html", "styles.css", "main.js", "app-icon.png", "macos-wallpaper.png", "flags"],
     "quickopenapp": ["index.html", "styles.css", "app-icon.png"],
     "scrcpy": ["index.html"],
@@ -54,14 +54,6 @@ def build(site, source, output, cdn):
             text = path.read_text(encoding="utf-8")
             for old, new in URLS.items():
                 text = text.replace(old, new)
-            if site == "bohdanios" and path == output / "index.html":
-                # Both desktop and mobile entries were disabled; link to the actual landing page.
-                pattern = r'<button class="dock-icon disabled" data-tooltip="QuickOpenApp \(Coming Soon\)"\s+aria-label="QuickOpenApp — coming soon" aria-disabled="true">([\s\S]*?)</button>'
-                text, n = re.subn(pattern, r'<a class="dock-icon" data-tooltip="QuickOpenApp" aria-label="Visit QuickOpenApp website" href="https://quickopenapp.bohdanios.com/">\1</a>', text)
-                if n != 1 and "https://quickopenapp.bohdanios.com/" not in text:
-                    raise RuntimeError("QuickOpenApp desktop link not found")
-                pattern = r'<div class="ios-app-icon disabled" aria-disabled="true">([\s\S]*?<span>QuickOpenApp</span>\s*)</div>'
-                text = re.sub(pattern, r'<a class="ios-app-icon" href="https://quickopenapp.bohdanios.com/" aria-label="Visit QuickOpenApp website">\1</a>', text)
             path.write_text(text, encoding="utf-8")
     domain = DOMAINS[site]
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{domain}/sitemap.xml\n")

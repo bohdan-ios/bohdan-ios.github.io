@@ -7,7 +7,12 @@
     var animFrameId = null;
     var gameState = 'start'; // start, playing, dead
     var score = 0;
-    var highScore = parseInt(localStorage.getItem('flappySwiftHigh') || '0', 10);
+    var highScore = 0;
+    try {
+        highScore = Number(localStorage.getItem('flappySwiftHigh')) || 0;
+    } catch { /* Private sessions can still play. */ }
+    var lastFrame = 0;
+    var step = 1000 / 60;
     var deathMessage = '';
 
     // Bird
@@ -51,30 +56,24 @@
     }
 
     function flap() {
-        if (gameState === 'start') {
-            gameState = 'playing';
-            resetGame();
-        } else if (gameState === 'dead') {
-            gameState = 'playing';
-            resetGame();
-        }
-        if (gameState === 'playing') {
-            bird.vy = FLAP_VEL;
-        }
+        if (gameState === 'paused') return;
+        if (gameState !== 'playing') startPlaying();
+        bird.vy = FLAP_VEL;
     }
 
-    // Input
-    canvas.addEventListener('click', function (e) {
-        e.stopPropagation();
+    canvas.setAttribute('tabindex', '0');
+    canvas.setAttribute('role', 'button');
+    canvas.setAttribute('aria-label', 'Flappy Swift. Tap or press Space to fly between errors.');
+    canvas.addEventListener('click', function () {
+        canvas.focus({ preventScroll: true });
         flap();
     });
     canvas.addEventListener('keydown', function (e) {
-        if (e.code === 'Space' || e.key === ' ') {
+        if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
-            flap();
+            if (!e.repeat) flap();
         }
     });
-    canvas.setAttribute('tabindex', '0');
 
     function spawnPipe() {
         var minTop = 60;
@@ -148,7 +147,8 @@
         deathMessage = deathMsgs[Math.floor(Math.random() * deathMsgs.length)];
         if (score > highScore) {
             highScore = score;
-            localStorage.setItem('flappySwiftHigh', String(highScore));
+            try { localStorage.setItem('flappySwiftHigh', String(highScore)); }
+            catch { /* Keep the high score in memory. */ }
         }
     }
 
@@ -250,10 +250,10 @@
 
         // Overlays
         if (gameState === 'start') {
-            drawOverlay('🐦 Flappy Swift', 'Navigate through Xcode errors!', 'Click or Space to flap', 'High Score: ' + highScore);
+            drawOverlay('🐦 Flappy Swift', 'Navigate through Xcode errors!', 'Tap or press Space to flap', 'High Score: ' + highScore);
         } else if (gameState === 'dead') {
             var msg = deathMessage;
-            drawOverlay(msg, 'Score: ' + score, 'Tap to restart', 'High Score: ' + highScore);
+            drawOverlay(msg, 'Score: ' + score, 'Tap or press Space to restart', 'High Score: ' + highScore);
         }
     }
 
@@ -262,7 +262,7 @@
         ctx.fillRect(0, 0, W, H);
 
         ctx.fillStyle = 'rgba(255,255,255,0.1)';
-        roundRect(ctx, W / 2 - 150, H / 2 - 100, 300, 200, 16);
+        roundRect(ctx, W / 2 - 185, H / 2 - 100, 370, 200, 16);
         ctx.fill();
 
         ctx.fillStyle = 'white';
@@ -274,12 +274,12 @@
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
         ctx.fillText(subtitle, W / 2, H / 2 - 15);
 
-        ctx.font = '13px -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = '17px -apple-system, sans-serif';
+        ctx.fillStyle = '#ced9e4';
         ctx.fillText(hint, W / 2, H / 2 + 25);
 
         if (extra) {
-            ctx.font = 'bold 14px monospace';
+            ctx.font = 'bold 17px monospace';
             ctx.fillStyle = '#F05138';
             ctx.fillText(extra, W / 2, H / 2 + 60);
         }
@@ -299,27 +299,54 @@
         c.closePath();
     }
 
-    function gameLoop() {
-        update();
-        render();
+    function startPlaying() {
+        gameState = 'playing';
+        resetGame();
+        lastFrame = performance.now();
         animFrameId = requestAnimationFrame(gameLoop);
     }
 
-    // Expose for window system
+    // The original physics uses 60 ticks per second, even on ProMotion displays.
+    function gameLoop(now) {
+        var elapsed = Math.min(now - lastFrame, 5 * step);
+        if (elapsed >= step) {
+            lastFrame = now - elapsed % step;
+            while (elapsed >= step && gameState === 'playing') {
+                update();
+                elapsed -= step;
+            }
+            render();
+        }
+        animFrameId = gameState === 'playing' ? requestAnimationFrame(gameLoop) : null;
+    }
+
+    function stop() {
+        if (animFrameId !== null) cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+        gameState = 'start';
+    }
+
     window.FlappySwift = {
         init: function () {
-            gameState = 'start';
+            stop();
             resetGame();
-            canvas.focus();
-            if (!animFrameId) gameLoop();
+            render();
+            canvas.focus({ preventScroll: true });
         },
-        stop: function () {
-            gameState = 'start';
-            if (animFrameId) {
-                cancelAnimationFrame(animFrameId);
-                animFrameId = null;
-            }
-        }
+        pause: function () {
+            if (gameState !== 'playing') return;
+            gameState = 'paused';
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        },
+        resume: function () {
+            canvas.focus({ preventScroll: true });
+            if (gameState !== 'paused') return;
+            gameState = 'playing';
+            lastFrame = performance.now();
+            animFrameId = requestAnimationFrame(gameLoop);
+        },
+        stop: stop
     };
 
     // Expose render_game_to_text for testing
@@ -333,6 +360,4 @@
         });
     };
 
-    // Initial render
-    render();
 })();

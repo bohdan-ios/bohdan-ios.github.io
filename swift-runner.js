@@ -8,7 +8,12 @@
 
     var gameState = 'start'; // start, playing, dead
     var score = 0;
-    var highScore = parseInt(localStorage.getItem('swiftRunnerHigh') || '0', 10);
+    var highScore = 0;
+    try {
+        highScore = Number(localStorage.getItem('swiftRunnerHigh')) || 0;
+    } catch { /* Private sessions can still play. */ }
+    var lastFrame = 0;
+    var step = 1000 / 60;
     var animFrameId = null;
     var frameCount = 0;
     var speed = 2;
@@ -91,55 +96,62 @@
         nextCollectIn = 200;
     }
 
-    // --- Input ---
-    canvas.setAttribute('tabindex', '0');
-    var keysDown = {};
-
-    canvas.addEventListener('keydown', function (e) {
-        keysDown[e.code] = true;
-        if (gameState === 'start' || gameState === 'dead') {
-            if (e.code === 'Space' || e.code === 'Enter') {
-                e.preventDefault();
-                startPlaying();
-                return;
-            }
-        }
-        if (gameState !== 'playing') return;
-        if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && player.grounded) {
-            e.preventDefault();
-            player.vy = JUMP_VEL;
-            player.jumping = true;
-            player.grounded = false;
-        }
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-            e.preventDefault();
-            player.ducking = true;
-        }
-    });
-
-    canvas.addEventListener('keyup', function (e) {
-        keysDown[e.code] = false;
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-            player.ducking = false;
-        }
-    });
-
-    canvas.addEventListener('mousedown', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (gameState === 'start' || gameState === 'dead') {
+    // Keep keyboard events scoped to this game, even with several windows open.
+    function jump() {
+        if (gameState === 'paused') return;
+        if (gameState !== 'playing') {
             startPlaying();
-        } else if (gameState === 'playing' && player.grounded) {
+        } else if (player.grounded) {
             player.vy = JUMP_VEL;
             player.jumping = true;
             player.grounded = false;
         }
+    }
+
+    function releaseDuck() {
+        player.ducking = false;
+    }
+
+    canvas.setAttribute('tabindex', '0');
+    canvas.setAttribute('role', 'button');
+    canvas.setAttribute('aria-label', 'Swift Runner. Tap or press Space to jump. Hold Down to duck.');
+    canvas.addEventListener('keydown', function (e) {
+        if (['Space', 'Enter', 'ArrowUp', 'KeyW'].includes(e.code)) {
+            e.preventDefault();
+            if (!e.repeat) jump();
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+            e.preventDefault();
+            if (gameState === 'playing') player.ducking = true;
+        }
+    });
+    canvas.addEventListener('keyup', function (e) {
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') releaseDuck();
+    });
+    canvas.addEventListener('blur', releaseDuck);
+    canvas.addEventListener('click', function () {
+        canvas.focus({ preventScroll: true });
+        jump();
     });
 
-    function startPlaying() {
-        gameState = 'playing';
-        resetGame();
-    }
+    // A separate hold target makes ducking possible without a keyboard.
+    var controls = document.createElement('div');
+    controls.className = 'runner-controls';
+    controls.innerHTML = '<button type="button">↓ Hold to duck</button><button type="button">↑ Jump</button>';
+    canvas.after(controls);
+    var duck = controls.firstElementChild;
+    duck.addEventListener('pointerdown', function (e) {
+        if (gameState !== 'playing') return;
+        e.preventDefault();
+        duck.setPointerCapture(e.pointerId);
+        player.ducking = true;
+    });
+    duck.addEventListener('lostpointercapture', releaseDuck);
+    duck.addEventListener('keydown', function (e) {
+        if (gameState === 'playing' && (e.key === 'Enter' || e.key === ' ')) player.ducking = true;
+    });
+    duck.addEventListener('keyup', releaseDuck);
+    duck.addEventListener('blur', releaseDuck);
+    controls.lastElementChild.addEventListener('click', jump);
 
     // --- Update ---
     function update() {
@@ -250,7 +262,8 @@
         deathMessage = DEATH_MESSAGES[Math.floor(Math.random() * DEATH_MESSAGES.length)];
         if (score > highScore) {
             highScore = score;
-            localStorage.setItem('swiftRunnerHigh', String(highScore));
+            try { localStorage.setItem('swiftRunnerHigh', String(highScore)); }
+            catch { /* Keep the high score in memory. */ }
         }
     }
 
@@ -323,15 +336,15 @@
 
         ctx.textAlign = 'right';
         ctx.font = '12px monospace';
-        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillStyle = '#ced9e4';
         var dist = Math.floor(distance / 10);
         ctx.fillText(dist + 'm  |  ' + speed.toFixed(1) + 'x', W - 20, 30);
 
         // Overlays
         if (gameState === 'start') {
-            drawOverlay('🏃 Swift Runner', 'Run through the Xcode Workspace!', 'Space/↑ to jump  •  ↓ to duck  •  Click to jump', 'Press Space or click to start');
+            drawOverlay('🏃 Swift Runner', 'Run through the Xcode workspace!', 'Space or ↑ to jump  •  ↓ to duck', 'Tap or press Space to start');
         } else if (gameState === 'dead') {
-            drawOverlay(deathMessage, 'Score: ' + score + '  •  Distance: ' + dist + 'm', 'Press Space or click to restart', 'High Score: ' + highScore);
+            drawOverlay(deathMessage, 'Score: ' + score + '  •  Distance: ' + dist + 'm', 'Tap or press Space to restart', 'High Score: ' + highScore);
         }
     }
 
@@ -458,52 +471,78 @@
         ctx.fillRect(0, 0, W, H);
 
         ctx.fillStyle = 'rgba(255,255,255,0.07)';
-        roundRect(ctx, W / 2 - 220, H / 2 - 100, 440, 200, 16);
+        roundRect(ctx, W / 2 - 250, H / 2 - 100, 500, 200, 16);
         ctx.fill();
 
         ctx.fillStyle = 'white';
-        ctx.font = 'bold 24px -apple-system, sans-serif';
+        ctx.font = 'bold 27px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(title, W / 2, H / 2 - 45);
 
-        ctx.font = '14px -apple-system, sans-serif';
+        ctx.font = '20px -apple-system, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
         ctx.fillText(subtitle, W / 2, H / 2 - 10);
 
-        ctx.font = '11px monospace';
-        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.font = '18px -apple-system, sans-serif';
+        ctx.fillStyle = '#ced9e4';
         ctx.fillText(hint, W / 2, H / 2 + 20);
 
         if (extra) {
-            ctx.font = 'bold 14px monospace';
+            ctx.font = 'bold 20px -apple-system, sans-serif';
             ctx.fillStyle = '#F05138';
             ctx.fillText(extra, W / 2, H / 2 + 55);
         }
     }
 
-    function gameLoop() {
-        update();
-        render();
+    function startPlaying() {
+        gameState = 'playing';
+        resetGame();
+        lastFrame = performance.now();
         animFrameId = requestAnimationFrame(gameLoop);
     }
 
-    // Expose
+    // The original physics uses 60 ticks per second, even on ProMotion displays.
+    function gameLoop(now) {
+        var elapsed = Math.min(now - lastFrame, 5 * step);
+        if (elapsed >= step) {
+            lastFrame = now - elapsed % step;
+            while (elapsed >= step && gameState === 'playing') {
+                update();
+                elapsed -= step;
+            }
+            render();
+        }
+        animFrameId = gameState === 'playing' ? requestAnimationFrame(gameLoop) : null;
+    }
+
+    function stop() {
+        if (animFrameId !== null) cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+        gameState = 'start';
+    }
+
     window.SwiftRunner = {
         init: function () {
-            gameState = 'start';
+            stop();
             resetGame();
-            canvas.focus();
-            if (!animFrameId) gameLoop();
+            render();
+            canvas.focus({ preventScroll: true });
         },
-        stop: function () {
-            gameState = 'start';
-            if (animFrameId) {
-                cancelAnimationFrame(animFrameId);
-                animFrameId = null;
-            }
-        }
+        pause: function () {
+            if (gameState !== 'playing') return;
+            gameState = 'paused';
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+            releaseDuck();
+        },
+        resume: function () {
+            canvas.focus({ preventScroll: true });
+            if (gameState !== 'paused') return;
+            gameState = 'playing';
+            lastFrame = performance.now();
+            animFrameId = requestAnimationFrame(gameLoop);
+        },
+        stop: stop
     };
 
-    // Initial render
-    render();
 })();

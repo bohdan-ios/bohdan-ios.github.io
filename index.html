@@ -1,246 +1,211 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bohdan — iOS & macOS Developer | Swift & SwiftUI Apps</title>
-    <meta name="description"
-        content="Bohdan is an iOS and macOS developer who builds beautiful, native applications with Swift and SwiftUI. Explore apps like LanguageFlag and more.">
-    <link rel="canonical" href="https://bohdan-ios.github.io/">
-
-    <!-- Open Graph -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Bohdan Bochkovskyi — iOS &amp; macOS Developer</title>
+    <meta name="description" content="Explore Bohdan Bochkovskyi’s Swift and SwiftUI projects, including LanguageFlag and QuickOpenApp for Mac, interactive demos and open-source tools.">
+    <link rel="canonical" href="https://bohdanios.com/">
+    <meta name="theme-color" content="#16395b">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://bohdan-ios.github.io/">
-    <meta property="og:title" content="Bohdan — iOS & macOS Developer | Swift & SwiftUI Apps">
-    <meta property="og:description"
-        content="iOS and macOS developer building beautiful, native applications with Swift and SwiftUI.">
-    <meta property="og:image" content="https://bohdan-ios.github.io/assets/wallpaper.png">
-
-    <!-- Twitter Card -->
+    <meta property="og:url" content="https://bohdanios.com/">
+    <meta property="og:title" content="Bohdan Bochkovskyi — iOS &amp; macOS Developer">
+    <meta property="og:description" content="Native apps in Swift and SwiftUI. Explore LanguageFlag, QuickOpenApp and my developer tools.">
+    <meta property="og:image" content="https://bohdanios.com/assets/bohdan-portfolio.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bohdan Bochkovskyi, iOS and macOS developer, with icons for his featured projects.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Bohdan — iOS & macOS Developer | Swift & SwiftUI Apps">
-    <meta name="twitter:description"
-        content="iOS and macOS developer building beautiful, native applications with Swift and SwiftUI.">
-    <meta name="twitter:image" content="https://bohdan-ios.github.io/assets/wallpaper.png">
-
-    <!-- Favicon -->
+    <meta name="twitter:title" content="Bohdan Bochkovskyi — iOS &amp; macOS Developer">
+    <meta name="twitter:description" content="Native apps in Swift and SwiftUI. Explore LanguageFlag, QuickOpenApp and my developer tools.">
+    <meta name="twitter:image" content="https://bohdanios.com/assets/bohdan-portfolio.jpg">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
-    <!-- Preload LCP image -->
-    <link rel="preload" as="image" href="assets/wallpaper.webp">
-
+    <link rel="preload" href="assets/wallpaper.webp" as="image" media="(min-width: 1000px) and (min-height: 650px)">
     <link rel="stylesheet" href="styles.css">
+    <script src="script.js" data-src="particle-bird.js" data-href="games.css" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://bohdanios.com/",
+        "mainEntity": {
+            "@type": "Person",
+            "name": "Bohdan Bochkovskyi",
+            "jobTitle": "iOS & macOS Developer",
+            "sameAs": ["https://github.com/bohdan-ios", "https://www.linkedin.com/in/bohdanbochkovskyi/"],
+            "knowsAbout": ["Swift", "SwiftUI", "AppKit", "iOS", "macOS"]
+        }
+    }
+    </script>
 </head>
-
 <body>
-    <!-- Skip Link -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
-    <main id="main-content">
-        <!-- macOS Desktop View -->
-        <div class="macos-desktop">
-            <!-- Particle Swift Bird Background -->
-            <canvas id="particleBirdCanvas" class="particle-canvas" aria-hidden="true"></canvas>
-
-            <!-- Note Widget -->
-            <div class="note-widget">
-                <!-- Interactive Birds -->
-                <canvas class="widget-bird bird-1" width="36" height="28" title="Swift Bird"></canvas>
-                <canvas class="widget-bird bird-2" width="36" height="28" title="Swift Bird"></canvas>
-                <canvas class="widget-bird bird-3" width="36" height="28" title="Swift Bird"></canvas>
-
-                <div class="greeting">Hello, my name is</div>
-                <h1>Bohdan</h1>
-                <div class="summary">
-                    iOS Developer passionate about creating beautiful, native macOS and iOS applications.
-                    I love Swift, SwiftUI, and building tools that enhance productivity.
+    <a class="skip" href="#work">Skip to projects</a>
+    <div class="macos-desktop" aria-hidden="true"><canvas id="particleBirdCanvas"></canvas></div>
+    <main>
+        <div class="profile">
+            <header>
+                <p class="role">iOS &amp; macOS Developer</p>
+                <h1>Bohdan Bochkovskyi</h1>
+                <p class="intro">I build native apps with Swift and SwiftUI. My Mac tools show your active keyboard layout and bring your favorite apps to your cursor.</p>
+                <div class="actions">
+                    <a class="primary" href="https://www.linkedin.com/in/bohdanbochkovskyi/" data-window="contact">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Contact me
+                    </a>
+                    <a href="https://github.com/bohdan-ios" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+                    <a href="cv/" class="cv-link">View CV</a>
                 </div>
-            </div>
+            </header>
 
-            <!-- macOS Dock -->
-            <nav class="macos-dock" aria-label="Application dock">
-                <button class="dock-icon" data-tooltip="LanguageFlag" aria-label="Open LanguageFlag app preview"
-                    id="dockLanguageFlag">
-                    <img src="assets/languageflag-icon.webp" alt="LanguageFlag" width="64" height="64">
-                </button>
-                <a href="https://bohdan-ios.github.io/scrcpy-command-generator/" target="_blank" rel="noopener"
-                    class="dock-icon" data-tooltip="scrcpy Generator" aria-label="Open scrcpy Command Generator">
-                    <img src="assets/scrcpy-generator-icon.svg" alt="scrcpy Command Generator" width="64" height="64">
-                </a>
-                <button class="dock-icon disabled" data-tooltip="QuickOpenApp (Coming Soon)"
-                    aria-label="QuickOpenApp — coming soon" aria-disabled="true">
-                    <img src="assets/quickopenapp-icon.webp" alt="QuickOpenApp" width="64" height="64">
-                </button>
-                <button class="dock-icon" data-tooltip="Bug Squasher" aria-label="Open Bug Squasher game"
-                    id="dockBugSquasher">
-                    <img src="assets/realistic-squasher-icon.webp" alt="Bug Squasher" width="64" height="64">
-                </button>
-                <button class="dock-icon" data-tooltip="Flappy Swift" aria-label="Open Flappy Swift game"
-                    id="dockFlappySwift">
-                    <img src="assets/realistic-flappy-icon.webp" alt="Flappy Swift" width="64" height="64">
-                </button>
-                <button class="dock-icon" data-tooltip="Swift Runner" aria-label="Open Swift Runner game"
-                    id="dockSwiftRunner">
-                    <img src="assets/simple-runner-icon.webp" alt="Swift Runner" width="64" height="64">
-                </button>
-                <div class="dock-divider"></div>
-                <a href="https://linkedin.com/in/bohdanbochkovskyi" target="_blank" rel="noopener" class="dock-icon"
-                    data-tooltip="LinkedIn" aria-label="Open LinkedIn profile">
-                    <img src="assets/linkedin-icon.svg" alt="LinkedIn" width="64" height="64">
-                </a>
-            </nav>
-        </div>
-
-        <!-- App Preview Window -->
-        <div class="app-modal" id="appModal" role="dialog" aria-modal="true" aria-label="LanguageFlag app preview"
-            aria-hidden="true">
-            <div class="app-window">
-                <div class="app-window-titlebar">
-                    <div class="window-buttons">
-                        <button class="window-button close" aria-label="Close window" id="closeModalBtn"></button>
-                        <button class="window-button minimize" aria-label="Minimize window"></button>
-                        <button class="window-button maximize" aria-label="Maximize window"></button>
-                    </div>
+            <section id="work" aria-labelledby="work-title">
+                <h2 id="work-title">Selected work</h2>
+                <div class="list" id="projects">
+                    <a href="https://languageflag.bohdanios.com/" data-window="languageflag">
+                        <img src="assets/languageflag-icon.webp" alt="" width="48" height="48">
+                        <span><strong>LanguageFlag</strong>See your keyboard layout as you switch.</span>
+                    </a>
+                    <a href="https://quickopenapp.bohdanios.com/" data-window="quickopenapp">
+                        <img src="assets/quickopenapp-icon.webp" alt="" width="48" height="48">
+                        <span><strong>QuickOpenApp</strong>Launch Mac apps right at your cursor.</span>
+                    </a>
+                    <a href="https://scrcpy.bohdanios.com/" data-window="scrcpy">
+                        <img src="assets/scrcpy-generator-icon.svg" alt="" width="48" height="48">
+                        <span><strong>scrcpy Generator</strong>Build Android mirroring commands visually.</span>
+                    </a>
                 </div>
-                <div class="app-window-content">
-                    <img src="assets/languageflag-icon.webp" alt="LanguageFlag" class="app-icon-large" width="120"
-                        height="120" loading="lazy">
-                    <h2>LanguageFlag</h2>
-                    <p>
-                        Beautiful, minimal flag indicator that shows your active language layout on macOS.
-                        Perfect for multilingual users.<br>
-                        <a href="/languageflag/support/">Support</a> · <a href="/languageflag/privacy/">Privacy Policy</a>
-                    </p>
-                    <div class="mobile-action-container">
-                        <a href="https://bohdan-ios.github.io/languageflag-website/" target="_blank" rel="noopener"
-                            class="app-link-button" id="appWebsiteLink">Visit Website</a>
-                        <button class="ios-action-close">Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bug Squasher Game Window -->
-        <div class="app-modal" id="bugSquasherModal" role="dialog" aria-modal="true" aria-label="Bug Squasher game"
-            aria-hidden="true">
-            <div class="app-window game-window">
-                <div class="app-window-titlebar">
-                    <div class="window-buttons">
-                        <button class="window-button close" aria-label="Close window" id="closeBugSquasher"></button>
-                        <button class="window-button minimize" aria-label="Minimize window"></button>
-                        <button class="window-button maximize" aria-label="Maximize window"></button>
-                    </div>
-                    <span class="window-title">Bug Squasher — Xcode Debug Console</span>
-                </div>
-                <div class="game-container" id="bugSquasherGame"></div>
-            </div>
-        </div>
-
-        <!-- Flappy Swift Game Window -->
-        <div class="app-modal" id="flappySwiftModal" role="dialog" aria-modal="true" aria-label="Flappy Swift game"
-            aria-hidden="true">
-            <div class="app-window game-window">
-                <div class="app-window-titlebar">
-                    <div class="window-buttons">
-                        <button class="window-button close" aria-label="Close window" id="closeFlappySwift"></button>
-                        <button class="window-button minimize" aria-label="Minimize window"></button>
-                        <button class="window-button maximize" aria-label="Maximize window"></button>
-                    </div>
-                    <span class="window-title">Flappy Swift — Simulator</span>
-                </div>
-                <div class="game-container" id="flappySwiftGame">
-                    <canvas id="flappyCanvas" width="550" height="600"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- Swift Runner Game Window -->
-        <div class="app-modal" id="swiftRunnerModal" role="dialog" aria-modal="true" aria-label="Swift Runner game"
-            aria-hidden="true">
-            <div class="app-window game-window game-window-wide">
-                <div class="app-window-titlebar">
-                    <div class="window-buttons">
-                        <button class="window-button close" aria-label="Close window" id="closeSwiftRunner"></button>
-                        <button class="window-button minimize" aria-label="Minimize window"></button>
-                        <button class="window-button maximize" aria-label="Maximize window"></button>
-                    </div>
-                    <span class="window-title">Swift Runner — Xcode Workspace</span>
-                </div>
-                <div class="game-container" id="swiftRunnerGame">
-                    <canvas id="runnerCanvas" width="700" height="450"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- iOS Mobile View -->
-        <div class="ios-mobile">
-            <!-- Status Bar -->
-            <div class="status-bar" aria-hidden="true">
-                <span>9:41</span>
-                <span>📶 WiFi 🔋</span>
-            </div>
-
-            <!-- Profile Card -->
-            <div class="ios-card">
-                <div class="greeting">Hello, my name is</div>
-                <h2>Bohdan</h2>
-                <div class="summary">
-                    iOS Developer passionate about creating beautiful, native macOS and iOS applications.
-                    I love Swift, SwiftUI, and building tools that enhance productivity.
-                </div>
-            </div>
-
-            <!-- My Apps Title -->
-            <div class="my-apps-heading">My Apps</div>
-
-            <!-- App Grid -->
-            <div class="app-grid">
-                <button class="ios-app-icon" aria-label="Open LanguageFlag app preview" id="iosLanguageFlag">
-                    <img src="assets/languageflag-icon.webp" alt="LanguageFlag" width="60" height="60" loading="lazy">
-                    <span>LanguageFlag</span>
-                </button>
-                <a href="https://bohdan-ios.github.io/scrcpy-command-generator/" target="_blank" rel="noopener"
-                    class="ios-app-icon" style="text-decoration: none;" aria-label="Open scrcpy Command Generator">
-                    <img src="assets/scrcpy-generator-icon.svg" alt="scrcpy Generator" width="60" height="60"
-                        loading="lazy">
-                    <span>scrcpy Gen</span>
-                </a>
-                <div class="ios-app-icon disabled" aria-disabled="true">
-                    <img src="assets/quickopenapp-icon.webp" alt="QuickOpenApp" width="60" height="60" loading="lazy">
-                    <span>QuickOpenApp</span>
-                </div>
-                <button class="ios-app-icon hide-on-ios" aria-label="Open Bug Squasher game"
-                    onclick="document.getElementById('dockBugSquasher').click()">
-                    <img src="assets/realistic-squasher-icon.webp" alt="Bug Squasher" width="60" height="60"
-                        loading="lazy">
-                    <span>Bug Squasher</span>
-                </button>
-                <button class="ios-app-icon hide-on-ios" aria-label="Open Flappy Swift game"
-                    onclick="document.getElementById('dockFlappySwift').click()">
-                    <img src="assets/realistic-flappy-icon.webp" alt="Flappy Swift" width="60" height="60"
-                        loading="lazy">
-                    <span>Flappy Swift</span>
-                </button>
-                <button class="ios-app-icon hide-on-ios" aria-label="Open Swift Runner game"
-                    onclick="document.getElementById('dockSwiftRunner').click()">
-                    <img src="assets/simple-runner-icon.webp" alt="Swift Runner" width="60" height="60" loading="lazy">
-                    <span>Swift Runner</span>
-                </button>
-                <a href="https://linkedin.com/in/bohdanbochkovskyi" target="_blank" rel="noopener" class="ios-app-icon"
-                    style="text-decoration: none;">
-                    <img src="assets/linkedin-icon.svg" alt="LinkedIn" width="60" height="60" loading="lazy">
-                    <span>LinkedIn</span>
-                </a>
-            </div>
+            </section>
         </div>
     </main>
+    <nav class="dock" aria-label="Portfolio dock" hidden>
+        <button data-window="finder"><span class="tile folder">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path fill="#a0ebff" d="M5 14Q5 10 9 10H23L29 15H51Q55 15 55 19V44H5Z"/>
+                <rect x="9" y="18" width="42" height="24" rx="3" fill="white"/>
+                <defs><linearGradient id="folder-paint" x2="0" y2="1"><stop stop-color="#73e0ff"/><stop offset="1" stop-color="#24aff9"/></linearGradient></defs>
+                <rect x="4" y="21" width="52" height="29" rx="5" fill="url(#folder-paint)"/>
+            </svg>
+        </span>Projects</button>
+        <button data-window="about"><span class="tile person">
+            <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="21" r="10"/><path d="M11 48C11 29 49 29 49 48Q30 53 11 48"/></svg>
+        </span>About me</button>
+        <button data-window="playground"><span class="tile games">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M18 15C22 15 24 17 30 17S38 15 42 15Q51 15 54 37C56 51 48 49 42 42L38 38H22L18 42C12 49 4 51 6 37Q9 15 18 15"/>
+                <path d="M14 27H24M19 22V32" stroke="#6746bb" stroke-width="3.5" stroke-linecap="round"/>
+                <circle fill="#6746bb" cx="39" cy="30" r="2.6"/><circle fill="#fa537b" cx="45" cy="24" r="2.6"/>
+            </svg>
+        </span>Playground</button>
+        <a href="https://github.com/bohdan-ios" target="_blank" rel="noopener"><span class="tile git">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.46-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.2c0 .32.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        </span>GitHub</a>
+        <button data-window="contact"><span class="tile mail">
+            <svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="14" width="44" height="32" rx="5"/><path d="m8 17 22 17 22-17M8 44l17-14m10 0 17 14" fill="none" stroke="#1985ee" stroke-width="2.5"/></svg>
+        </span>Contact</button>
+    </nav>
+    <div id="shelf" aria-label="Minimized windows" role="group" hidden></div>
 
-    <script src="script.js"></script>
-    <script src="bug-squasher.js"></script>
-    <script src="flappy-swift.js"></script>
-    <script src="swift-runner.js"></script>
-    <script src="particle-bird.js"></script>
+    <template id="bar">
+        <header class="titlebar">
+            <div class="lights">
+                <button class="close" aria-label="Close window" title="Close"><span>×</span></button>
+                <button class="minimize" aria-label="Minimize window" title="Minimize"><span>−</span></button>
+                <button class="maximize" aria-label="Maximize window" title="Maximize" aria-pressed="false"><span>+</span></button>
+            </div>
+            <strong></strong>
+        </header>
+    </template>
+
+    <dialog id="finder" aria-label="Projects">
+        <div class="pane"><div class="list" id="all-projects"></div></div>
+    </dialog>
+
+    <dialog id="languageflag" aria-label="LanguageFlag">
+        <article class="pane">
+            <p class="role">macOS · Swift · AppKit · SwiftUI</p>
+            <h2>LanguageFlag</h2>
+            <p>When I switch languages mid-sentence, it’s easy to type a few words in the wrong layout. I built a menu bar app that flashes the new layout on screen.</p>
+            <div class="actions">
+                <a class="primary" href="https://languageflag.bohdanios.com/#demo" target="_blank" rel="noopener">Try the demo ↗</a>
+                <a href="https://github.com/bohdan-ios/LanguageFlag" target="_blank" rel="noopener">Source code ↗</a>
+            </div>
+            <img class="preview" loading="lazy" src="assets/languageflag-demo.jpg" width="966" height="605" alt="A Ukrainian flag appears under a Notes window after a keyboard layout change.">
+            <h3>Keeping typing private</h3>
+            <p>The app listens for macOS input source changes and checks the Caps Lock state. It works offline without recording what you type. You can customize the indicator’s position, sound and artwork.</p>
+            <footer><a href="/languageflag/support/">Support</a><a href="/languageflag/privacy/">Privacy policy</a></footer>
+        </article>
+    </dialog>
+    <dialog id="quickopenapp" aria-label="QuickOpenApp">
+        <article class="pane">
+            <p class="role">macOS · SwiftUI · AppKit · StoreKit</p>
+            <h2>QuickOpenApp</h2>
+            <p>Reaching the Dock on a large display takes a long mouse movement. I built a launcher that brings a set of apps to your pointer. Hold Control and Option, point to an icon, then release.</p>
+            <div class="actions">
+                <a class="primary" href="https://quickopenapp.bohdanios.com/#setup" target="_blank" rel="noopener">Watch the demo ↗</a>
+                <a href="https://quickopenapp.bohdanios.com/gallery/" target="_blank" rel="noopener">Layout gallery ↗</a>
+            </div>
+            <img class="preview" loading="lazy" src="assets/quickopenapp-demo.jpg" width="993" height="671" alt="QuickOpenApp presents a ring of Mac apps around the pointer in Xcode.">
+            <h3>Making the shortcut predictable</h3>
+            <p>Moving outside the icons cancels the launch. A practice mode lets you learn the gesture without opening an app. Contextual layouts let the same shortcut show different tools depending on the active window.</p>
+        </article>
+    </dialog>
+    <dialog id="scrcpy" aria-label="scrcpy Generator">
+        <article class="pane">
+            <p class="role">Web · JavaScript · HTML · CSS</p>
+            <h2>scrcpy Generator</h2>
+            <p>I built a visual command builder for scrcpy, an Android mirroring tool. Pick a preset, adjust the settings and copy the resulting command into your terminal.</p>
+            <div class="actions">
+                <a class="primary" href="https://scrcpy.bohdanios.com/" target="_blank" rel="noopener">Open generator ↗</a>
+                <a href="https://github.com/bohdan-ios/scrcpy-command-generator" target="_blank" rel="noopener">Source code ↗</a>
+            </div>
+            <img class="preview" loading="lazy" src="assets/scrcpy-demo.jpg" width="1120" height="700" alt="The command generator with presets for mirroring, low latency and screen recording.">
+            <h3>Making 70+ options easier to explore</h3>
+            <p>I grouped options by task and added presets for recording, wireless connections and low latency. The preview updates as settings change, so you can see which flags each choice adds.</p>
+        </article>
+    </dialog>
+    <dialog id="about" aria-label="About me">
+        <article class="pane">
+            <p class="role">iOS &amp; macOS Developer</p>
+            <h2>Bohdan Bochkovskyi</h2>
+            <p>I build tools for the small interruptions that add up over a day, like checking a keyboard layout or moving across a large screen to open an app.</p>
+            <h3>Native development</h3>
+            <p>I use Swift and SwiftUI for interfaces, and AppKit for Mac features like menu bar controls, keyboard shortcuts and floating windows.</p>
+            <h3>Testing and distribution</h3>
+            <p>My work includes testing layout changes and StoreKit purchases, publishing source on GitHub and distributing LanguageFlag through Homebrew.</p>
+            <div class="actions">
+                <a href="cv/" class="primary">View CV</a>
+                <button data-window="contact">Contact me</button>
+            </div>
+        </article>
+    </dialog>
+    <dialog id="contact" aria-label="Contact">
+        <div class="pane">
+            <h2>Get in touch</h2>
+            <p>Have a question about my apps or a project in mind?</p>
+            <div class="contact-links">
+                <a id="email" href="https://www.linkedin.com/in/bohdanbochkovskyi/">Email Bohdan</a>
+                <a href="https://www.linkedin.com/in/bohdanbochkovskyi/" target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a href="https://github.com/bohdan-ios" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="playground" aria-label="Playground">
+        <div class="pane">
+            <p class="role">Browser games</p>
+            <h2>Playground</h2>
+            <div class="list">
+                <button data-window="bugs"><img loading="lazy" src="assets/realistic-squasher-icon.webp" alt="" width="48" height="48"><span><strong>Bug Squasher</strong>Catch bugs in the debug console.</span></button>
+                <button data-window="flappy"><img loading="lazy" src="assets/realistic-flappy-icon.webp" alt="" width="48" height="48"><span><strong>Flappy Swift</strong>Fly through Xcode errors.</span></button>
+                <button data-window="runner"><img loading="lazy" src="assets/simple-runner-icon.webp" alt="" width="48" height="48"><span><strong>Swift Runner</strong>Jump over obstacles in the workspace.</span></button>
+            </div>
+        </div>
+    </dialog>
+    <dialog class="game-window" id="bugs" data-src="bug-squasher.js" aria-label="Bug Squasher">
+        <div class="game-container" id="bugSquasherGame"></div>
+    </dialog>
+    <dialog class="game-window" id="flappy" data-src="flappy-swift.js" aria-label="Flappy Swift">
+        <div class="game-container" id="flappySwiftGame"><canvas id="flappyCanvas" width="550" height="600" aria-label="Flappy Swift. Tap or press Space to fly."></canvas></div>
+    </dialog>
+    <dialog class="game-window" id="runner" data-src="swift-runner.js" aria-label="Swift Runner">
+        <div class="game-container" id="swiftRunnerGame"><canvas id="runnerCanvas" width="700" height="450" aria-label="Swift Runner. Press Space to jump and Down to duck."></canvas></div>
+    </dialog>
 </body>
-
 </html>
