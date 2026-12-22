@@ -40,7 +40,7 @@
     const titlebar = document.getElementById('bar');
     const minimized = new Map();
     const email = document.getElementById('email');
-    email.textContent = 'bbigboh@gmail.com';
+    email.textContent = 'contact@bohdanios.com';
     email.href = 'mailto:' + email.textContent;
 
     // Desktop windows can be rearranged independently. Compact layouts use
