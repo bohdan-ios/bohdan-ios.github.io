@@ -35,7 +35,6 @@
     desktop.addEventListener('change', showArtwork);
     showArtwork();
 
-    const games = { bugs: 'BugSquasher', flappy: 'FlappySwift', runner: 'SwiftRunner' };
     const shelf = document.getElementById('shelf');
     const titlebar = document.getElementById('bar');
     const minimized = new Map();
@@ -48,11 +47,10 @@
     const stack = [];
     const spotlight = document.getElementById('spotlight');
     const menuBar = document.getElementById('menubar');
-    const gameFor = win => win && window[games[win.id]];
     let activeGame;
 
     function syncGame() {
-        const next = !spotlight.open && !document.hidden ? gameFor(stack.at(-1)) : null;
+        const next = !spotlight.open && !document.hidden ? stack.at(-1)?.game : null;
         if (next === activeGame) return;
         activeGame?.pause();
         activeGame = next;
@@ -81,27 +79,31 @@
     });
 
     async function startGame(win) {
-        win.querySelector('.error')?.remove();
-        const minimizeButton = win.querySelector('.minimize');
-        minimizeButton.disabled = true;
-        win.setAttribute('aria-busy', 'true');
+        const status = document.createElement('div');
+        status.className = 'actions';
+        status.setAttribute('role', 'status');
+        status.textContent = 'Loading ' + win.getAttribute('aria-label') + '…';
+        win.append(status);
+        const minimize = win.querySelector('.minimize');
+        minimize.disabled = true;
         try {
-            await Promise.all([load(assets.href, true), load(win.dataset.src)]);
-            if (!win.open) return;
-            const game = window[games[win.id]];
-            if (win.id === 'bugs') game.start();
-            else game.init();
-            minimizeButton.disabled = false;
-            if (stack.at(-1) === win && !spotlight.open && !document.hidden) activeGame = game;
-            else game.pause();
+            const { src, href } = win.dataset;
+            await Promise.all([
+                load(assets.arcadeSrc), load(assets.href, true),
+                load(src), href && load(href, true)
+            ]);
+            // Closing or reopening the window discards this particular launch.
+            if (!win.open || !status.isConnected) return;
+            win.game = window.mountArcade(win);
+            status.remove();
+            minimize.disabled = false;
+            syncGame();
         } catch {
-            const error = document.createElement('p');
-            error.className = 'error';
-            error.setAttribute('role', 'alert');
-            error.textContent = 'Could not start the game. Close this window and try again.';
-            win.querySelector('.game-container').prepend(error);
-        } finally {
-            win.removeAttribute('aria-busy');
+            status.innerHTML = 'Game unavailable. <button class="primary">Try again</button>';
+            status.querySelector('button').onclick = () => {
+                status.remove();
+                startGame(win);
+            };
         }
     }
 
@@ -114,7 +116,7 @@
                 detach(above);
             }
             activate(win);
-            win.focus({ preventScroll: true });
+            if (!win.game) win.focus({ preventScroll: true });
             return;
         }
         const tile = minimized.get(win);
@@ -128,7 +130,7 @@
         activate(win);
         if (!tile) {
             win.querySelector('.pane')?.scrollTo(0, 0);
-            if (games[win.id]) startGame(win);
+            if (win.dataset.src) startGame(win);
         }
     }
 
@@ -141,7 +143,11 @@
         top?.classList.add('front');
         syncGame();
         if (minimized.has(win)) return;
-        gameFor(win)?.stop();
+        if (win.dataset.src) {
+            win.game?.stop();
+            delete win.game;
+            win.querySelector('.actions')?.remove();
+        }
         if (win.classList.contains('expanded')) maximize(win);
         win.classList.remove('moved');
     }

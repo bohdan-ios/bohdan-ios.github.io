@@ -15,7 +15,7 @@
 :root[data-accent="orange"] { --ink: #a43805; --tint: #ffbb80; }
 :root[data-accent]:not([data-accent="blue"]) { --blue: var(--ink); --action: var(--ink); }
 :root[data-theme="dark"][data-accent]:not([data-accent="blue"]) { --blue: var(--tint); --action: var(--tint); }
-:root[data-motion="reduce"] :is(dialog, .tile, .list img, .bs-bug, .bs-float-text) {
+:root[data-motion="reduce"] :is(dialog, .tile, .list img) {
     animation: none; transition: none;
 }
 [data-wall="aurora"] body, .aurora { background: var(--aurora); }

@@ -232,14 +232,14 @@ dialog.moved { margin: 0; inset: auto; left: var(--x); top: var(--y); }
 .preview { display: block; margin-top: 22px; width: 100%; height: auto; border-radius: 14px; }
 .contact-links { display: grid; margin-top: 16px; }
 .contact-links a { min-height: 44px; padding-block: 12px; border-top: 1px solid var(--rule); }
-#bugs { --w: 600px; --h: 574px; }
-#flappy { --w: 550px; --h: 644px; }
-#runner { --w: 700px; --h: 494px; }
+#bugs { --w: 610px; --h: 610px; }
+#flappy { --w: 550px; --h: 704px; }
+#runner { --w: 760px; --h: 530px; }
 .game-window:not(.expanded) {
     width: min(var(--w), 100vw - var(--left) - var(--right));
     height: min(var(--h), var(--available));
 }
-.game-window .error { padding: 20px; }
+.game-window .actions { margin: auto; justify-content: center; padding: 20px; }
 
 @media (max-width: 999px), (max-height: 649px), (pointer: coarse) {
     .titlebar { display: flex; justify-content: space-between; cursor: auto; padding: 0 16px; }

@@ -1,0 +1,53 @@
+#bugs .game-container { --accent: #93ffde; --edge: #23afad; }
+#bugs .game-hero { transform: rotate(18deg); }
+#bugs .game-hero svg { max-height: 27cqh; }
+#bugs .playfield {
+    inset: 74px 6px 8px; height: auto; width: auto;
+    display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    place-items: center;
+}
+#bugs .playfield:focus { outline: none; }
+.bs-progress {
+    position: absolute; top: 68px; left: 0; width: 100%; height: 4px;
+    transform-origin: left; background: #85ffdd; box-shadow: 0 0 12px #78ffdc;
+}
+.game-container:not([data-mode="playing"]) .bs-progress { display: none; }
+.bs-bug {
+    width: min(95%, 142px); height: min(96%, 138px);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; border-radius: 16px; color: white;
+    animation: arrive .16s ease-out;
+}
+.bs-bug svg {
+    width: 92%; min-height: 0; max-height: 73%; margin-bottom: 4px;
+    filter: drop-shadow(0 0 9px #fa39766b);
+    animation: scuttle 1.2s ease-in-out infinite alternate;
+}
+.bs-feature svg { filter: drop-shadow(0 0 9px #32ffd999); }
+.bs-bug span {
+    display: flex; gap: 6px; align-items: center; background: #301538; border: 1px solid #ff7189;
+    font-size: 13px; border-radius: 10px; padding: 3px 8px 3px 3px;
+}
+.bs-feature span { background: #0c3142; border-color: #73ffe3; }
+.bs-bug kbd { background: #ffffff2e; border-radius: 6px; width: 21px; font: 750 14px/21px system-ui; }
+.bs-squashed {
+    pointer-events: none; font-size: 32px; font-weight: 900; color: #82ffdf;
+    animation: pop .4s ease-out both;
+}
+.bs-feature.bs-squashed { color: #ff829d; }
+@keyframes arrive { from { transform: scale(.65); opacity: .5; } }
+@keyframes scuttle {
+    from { transform: translateX(-4%) rotate(-8deg); }
+    to { transform: translateX(4%) rotate(8deg); }
+}
+@keyframes pop { to { opacity: 0; transform: translateY(-18%); } }
+#bugs:not(.front) .bs-bug, #bugs .game-container[data-mode="paused"] .bs-bug,
+#bugs .game-container[data-mode="paused"] .bs-bug svg { animation-play-state: paused; }
+:root[data-motion="reduce"] :is(.bs-bug, .bs-bug svg) { animation: none; }
+@container (height < 370px) {
+    #bugs .playfield { top: 55px; }
+    .bs-progress { top: 50px; }
+    .bs-bug { flex-direction: row; }
+    .bs-bug svg { width: 60%; height: 94%; }
+    .bs-bug span { font-size: 0; gap: 0; padding: 2px; }
+}

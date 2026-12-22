@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="assets/desktop.css">
     <script src="assets/desktop.js" defer></script>
-    <script src="script.js" data-src="particle-bird.js" data-href="games.css" defer></script>
+    <script src="script.js" data-src="particle-bird.js" data-arcade-src="assets/arcade.js" data-href="games.css" defer></script>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -308,20 +308,14 @@
             <p class="role">Browser games</p>
             <h2>Playground</h2>
             <div class="list">
-                <button data-window="bugs"><img loading="lazy" src="assets/realistic-squasher-icon.webp" alt="" width="48" height="48"><span><strong>Bug Squasher</strong>Catch bugs in the debug console.</span></button>
-                <button data-window="flappy"><img loading="lazy" src="assets/realistic-flappy-icon.webp" alt="" width="48" height="48"><span><strong>Flappy Swift</strong>Fly through Xcode errors.</span></button>
-                <button data-window="runner"><img loading="lazy" src="assets/simple-runner-icon.webp" alt="" width="48" height="48"><span><strong>Swift Runner</strong>Jump over obstacles in the workspace.</span></button>
+                <button data-window="bugs"><img loading="lazy" src="assets/bugs.webp" alt="" width="60" height="60"><span><strong>Bug Squasher</strong>Squash 10 bugs in 30 seconds.</span></button>
+                <button data-window="flappy"><img loading="lazy" src="assets/flappy.webp" alt="" width="60" height="60"><span><strong>Flappy Swift</strong>Glide between the error gates.</span></button>
+                <button data-window="runner"><img loading="lazy" src="assets/runner.webp" alt="" width="60" height="60"><span><strong>Swift Runner</strong>Jump, slide and collect stars.</span></button>
             </div>
         </div>
     </dialog>
-    <dialog class="game-window" id="bugs" data-src="bug-squasher.js" aria-label="Bug Squasher">
-        <div class="game-container" id="bugSquasherGame"></div>
-    </dialog>
-    <dialog class="game-window" id="flappy" data-src="flappy-swift.js" aria-label="Flappy Swift">
-        <div class="game-container" id="flappySwiftGame"><canvas id="flappyCanvas" width="550" height="600" aria-label="Flappy Swift. Tap or press Space to fly."></canvas></div>
-    </dialog>
-    <dialog class="game-window" id="runner" data-src="swift-runner.js" aria-label="Swift Runner">
-        <div class="game-container" id="swiftRunnerGame"><canvas id="runnerCanvas" width="700" height="450" aria-label="Swift Runner. Press Space to jump and Down to duck."></canvas></div>
-    </dialog>
+    <dialog class="game-window" id="bugs" data-src="bug-squasher.js" data-href="assets/bugs.css" aria-label="Bug Squasher"></dialog>
+    <dialog class="game-window" id="flappy" data-src="flappy-swift.js" aria-label="Flappy Swift"></dialog>
+    <dialog class="game-window" id="runner" data-src="swift-runner.js" data-href="assets/runner.css" aria-label="Swift Runner"></dialog>
 </body>
 </html>

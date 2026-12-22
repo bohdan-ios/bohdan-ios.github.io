@@ -1,548 +1,327 @@
-(function () {
+document.getElementById('runner').createGame = api => {
     'use strict';
+    const { field, view, stat } = api;
+    const obstacles = [], stars = [], sparks = [];
+    const playerX = 98;
+    let altitude = 0, velocity = 0, duck = false, queued = 0;
+    let distance = 0, speed = 0, ground = 0, meters = 0, count = 0;
 
-    var canvas = document.getElementById('runnerCanvas');
-    if (!canvas) return;
-    var ctx = canvas.getContext('2d');
-    var W = 700, H = 450;
+    const controls = document.createElement('div');
+    controls.className = 'game-controls';
+    controls.innerHTML = '<button>↓ Hold to slide</button><button>↑ Jump</button>';
+    field.after(controls);
+    const slide = controls.firstElementChild;
+    const jump = controls.lastElementChild;
 
-    var gameState = 'start'; // start, playing, dead
-    var score = 0;
-    var highScore = 0;
-    try {
-        highScore = Number(localStorage.getItem('swiftRunnerHigh')) || 0;
-    } catch { /* Private sessions can still play. */ }
-    var lastFrame = 0;
-    var step = 1000 / 60;
-    var animFrameId = null;
-    var frameCount = 0;
-    var speed = 2;
-    var deathMessage = '';
-    var distance = 0;
-
-    // Ground
-    var GROUND_Y = H - 80;
-    var groundOffset = 0;
-
-    // Player
-    var player = {
-        x: 100,
-        y: GROUND_Y,
-        w: 30,
-        h: 45,
-        vy: 0,
-        jumping: false,
-        grounded: true,
-        ducking: false
-    };
-    var GRAVITY = 0.4;
-    var JUMP_VEL = -13;
-
-    // Obstacles
-    var obstacles = [];
-    var nextObstacleIn = 120;
-
-    // Collectibles
-    var collectibles = [];
-    var nextCollectIn = 200;
-
-    var ERROR_TYPES = [
-        { label: '❌ Build Failed', w: 35, h: 40, color: '#ff3b30' },
-        { label: '⚠️ Signing Error', w: 30, h: 50, color: '#ff9500' },
-        { label: '🔴 Linker Error', w: 45, h: 30, color: '#ff3b30' },
-        { label: '❌ Missing Module', w: 40, h: 35, color: '#ff2d55' },
-        { label: '⚠️ Pod Conflict', w: 55, h: 25, color: '#ff9500' },
-        { label: '🔴 Memory Leak', w: 30, h: 55, color: '#af52de' }
-    ];
-
-    var COLLECT_TYPES = [
-        { label: '☕', points: 1 },
-        { label: '🍎', points: 2 },
-        { label: '⭐', points: 3 },
-        { label: '🚀', points: 5 }
-    ];
-
-    var DEATH_MESSAGES = [
-        '💥 Crashed into a build error!',
-        '💀 EXC_BAD_ACCESS',
-        '🔥 Fatal: unresolved dependency',
-        '⚠️ Segfault in production!'
-    ];
-
-    // Clouds / background elements
-    var bgElements = [];
-    for (var i = 0; i < 6; i++) {
-        bgElements.push({
-            x: Math.random() * W,
-            y: 40 + Math.random() * 100,
-            w: 60 + Math.random() * 80,
-            speed: 0.2 + Math.random() * 0.3
-        });
+    function action() {
+        if (api.playing) queued = 6;
     }
 
-    function resetGame() {
-        player.y = GROUND_Y;
-        player.vy = 0;
-        player.jumping = false;
-        player.grounded = true;
-        player.ducking = false;
-        obstacles = [];
-        collectibles = [];
-        score = 0;
-        speed = 2;
-        frameCount = 0;
-        distance = 0;
-        nextObstacleIn = 120;
-        nextCollectIn = 200;
+    function release() {
+        duck = false;
     }
 
-    // Keep keyboard events scoped to this game, even with several windows open.
-    function jump() {
-        if (gameState === 'paused') return;
-        if (gameState !== 'playing') {
-            startPlaying();
-        } else if (player.grounded) {
-            player.vy = JUMP_VEL;
-            player.jumping = true;
-            player.grounded = false;
-        }
-    }
-
-    function releaseDuck() {
-        player.ducking = false;
-    }
-
-    canvas.setAttribute('tabindex', '0');
-    canvas.setAttribute('role', 'button');
-    canvas.setAttribute('aria-label', 'Swift Runner. Tap or press Space to jump. Hold Down to duck.');
-    canvas.addEventListener('keydown', function (e) {
-        if (['Space', 'Enter', 'ArrowUp', 'KeyW'].includes(e.code)) {
-            e.preventDefault();
-            if (!e.repeat) jump();
-        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-            e.preventDefault();
-            if (gameState === 'playing') player.ducking = true;
-        }
-    });
-    canvas.addEventListener('keyup', function (e) {
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') releaseDuck();
-    });
-    canvas.addEventListener('blur', releaseDuck);
-    canvas.addEventListener('click', function () {
-        canvas.focus({ preventScroll: true });
-        jump();
-    });
-
-    // A separate hold target makes ducking possible without a keyboard.
-    var controls = document.createElement('div');
-    controls.className = 'runner-controls';
-    controls.innerHTML = '<button type="button">↓ Hold to duck</button><button type="button">↑ Jump</button>';
-    canvas.after(controls);
-    var duck = controls.firstElementChild;
-    duck.addEventListener('pointerdown', function (e) {
-        if (gameState !== 'playing') return;
+    slide.addEventListener('pointerdown', e => {
+        if (!api.playing || e.button) return;
         e.preventDefault();
-        duck.setPointerCapture(e.pointerId);
-        player.ducking = true;
+        slide.setPointerCapture(e.pointerId);
+        duck = true;
     });
-    duck.addEventListener('lostpointercapture', releaseDuck);
-    duck.addEventListener('keydown', function (e) {
-        if (gameState === 'playing' && (e.key === 'Enter' || e.key === ' ')) player.ducking = true;
+    slide.addEventListener('lostpointercapture', release);
+    slide.addEventListener('keydown', e => {
+        if (api.playing && ['Space', 'Enter'].includes(e.code)) duck = true;
     });
-    duck.addEventListener('keyup', releaseDuck);
-    duck.addEventListener('blur', releaseDuck);
-    controls.lastElementChild.addEventListener('click', jump);
+    slide.addEventListener('keyup', release);
+    slide.addEventListener('blur', release);
+    jump.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        e.preventDefault();
+        action();
+    });
+    jump.addEventListener('click', e => { if (!e.detail) action(); });
+    field.addEventListener('keyup', e => {
+        if (['ArrowDown', 'KeyS'].includes(e.code)) release();
+    });
+    field.addEventListener('blur', release);
 
-    // --- Update ---
+    function runner({ ctx, box, oval, path, gradient }, stride, sliding, flying) {
+        const ink = '#17173f';
+        const shell = gradient(-62, -22, '#fff', '#eeffff', '#95b0ec');
+        const orange = gradient(-40, -13, '#ffcc54', '#ff5521', '#c32f3f');
+        const arm = (x, y) => {
+            oval(x, y, 6, 6, '#ff8042', ink, 2.6);
+            box(x - 4, y - 4, 9, 3, 1.5, '#ffd094');
+        };
+        function boot(x, y, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            box(-7, -5, 17, 10, 4, '#edf9ff', ink, 2.5);
+            box(-6, 1, 16, 4, 2, '#38e8fa', ink, 1.5);
+            ctx.restore();
+        }
+        if (sliding) {
+            boot(20, -6, 0);
+            box(-21, -17, 37, 14, 6, '#c4dbff', ink, 3);
+            ctx.translate(-5, 17);
+            ctx.scale(1, .78);
+        } else {
+            for (const side of [-1, 1]) {
+                const phase = side * stride;
+                ctx.save();
+                ctx.translate(-2, -16);
+                ctx.rotate(-phase * 1.05);
+                box(-4, 0, 8, 11, 4, '#405087', ink, 2);
+                boot(1, 11, phase * .45);
+                ctx.restore();
+            }
+            arm(10 + stride * 8, -22 - Math.abs(stride * 5));
+            box(-13, -33, 26, 21, 8, '#b8d7ff', ink, 3);
+            box(-3, -28, 14, 13, 5, '#fff');
+            box(-2, -24, 10, 4, 2, '#00b6c5');
+        }
+        // Scarf and helmet.
+        ctx.save();
+        ctx.translate(-8, -30);
+        ctx.rotate(flying ? -.22 : .15 * stride);
+        path('M3 0 Q-7 4 -19 -2 Q-27 -6 -39 0 L-33 -7 L-42 -10 Q-29 -16 -16 -11 Q-5 -6 1 -9Z',
+            '#ff5433', ink, 2.5);
+        path('M-34 -10 Q-28 -13 -17 -9 Q-6 -4 -3 -6 Q-8 -1 -20 -6Z', '#ffae45');
+        ctx.restore();
+        box(-14, -34, 28, 9, 4, '#ff652c', ink, 2.2);
+        if (sliding) ctx.translate(0, 6);
+        ctx.rotate(flying ? -.08 : .04);
+        box(-19, -61, 42, 34, 15, shell, ink, 3);
+        box(-10, -54, 34, 22, 10, gradient(-54, -32, '#394977', '#121231'), ink, 2);
+        for (const x of [0, 14]) {
+            box(x, -48, 4, 10, 2, '#56fbf6');
+            box(x, -48, 4, 4, 2, '#dbfffc');
+        }
+        path('M-12 -54 Q-8 -59 6 -58', null, 'white', 3);
+        oval(-16, -42, 8, 9, orange, ink, 2.5);
+        oval(-16, -42, 4, 5, '#fff4bd');
+        oval(-16, -42, 2, 3, '#ff632c');
+        if (!sliding) arm(-9 - stride * 9, -19 - Math.abs(stride * 4));
+    }
+
+    function hero(pen) {
+        const { ctx, path, sparkle } = pen;
+        sparkle(66, -31, 10, '#ffe779');
+        sparkle(80, 4, 5, 'white');
+        sparkle(-44, -48, 8, '#fff8bc');
+        path('M-76 27h23M-59 38h15M-77 49h40', null, '#a1faff', 4);
+        ctx.translate(22, 62);
+        ctx.rotate(-.1);
+        ctx.scale(2.04, 2.04);
+        runner(pen, 1, false, true);
+    }
+
+    // Two repeating skylines. Window placement is deterministic across frames.
+    function city({ ctx, box, gradient, oval, glow, sparkle }) {
+        const { w, h } = view;
+        const offset = api.reduced ? 0 : distance;
+        ctx.fillStyle = gradient(0, ground, '#181343', '#633fa9', '#f2649a', '#ffb975');
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 63; i++) {
+            const x = (i * 173 + 23) % w, y = (i * 43) % (ground * .56);
+            if (i % 8 === 0) sparkle(x, y, 3.5, '#fffdd8');
+            else oval(x, y, 1, 1, '#fff9');
+        }
+        const cx = w * .73, cy = ground * .57, r = Math.min(84, ground * .24);
+        glow(cx, cy, r * 2, '#ff794899');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = gradient(cy - r, cy + r, '#fff69e', '#ffa04c', '#ff5266');
+        ctx.fillRect(cx - r, cy - r, 2 * r, r);
+        for (let i = 0; i < 8; i++) {
+            ctx.fillRect(cx - r, cy + r * i / 8 + 1, 2 * r, r / 8 - i - 1);
+        }
+        ctx.restore();
+        for (let i = 0; i < 10; i++) {
+            const x = (i * 119 - offset * .08 % (w + 180) + w + 180) % (w + 180) - 90;
+            box(x, ground * (.28 + (i * 7 % 33) / 100), 75 + i * 8, 3 + i % 4, 3, '#ffabc64a');
+        }
+        for (let layer = 0; layer < 2; layer++) {
+            const size = layer ? 64 : 39;
+            const shift = (offset * (layer ? .29 : .13)) % (size * 16);
+            const blocks = layer ? '#242052' : '#583683';
+            const paint = gradient(ground * .48, ground, blocks, layer ? '#141538' : '#a853a4');
+            for (let i = 0; i * size - shift < w; i++) {
+                const x = Math.floor(i * size - shift);
+                const n = (i % 16) * 31 + layer * 5;
+                const y = Math.round(ground * (.81 - n % 13 * .024 + layer * .078));
+                const wide = size - n % 7;
+                ctx.fillStyle = paint;
+                ctx.fillRect(x, y, wide, ground - y);
+                ctx.fillRect(x + 6, y - 8, wide * .51, 9);
+                ctx.fillStyle = '#19114b56';
+                ctx.fillRect(x, y, wide * .23, ground - y);
+                const light = n % 3 ? '#fe80c5' : '#94e5ff';
+                if (n % 4 === 0) {
+                    ctx.fillRect(x + 11, y - 36, 2, 30);
+                    oval(x + 12, y - 36, 2.3, 2.3, light);
+                    glow(x + 12, y - 36, 9, light);
+                }
+                ctx.fillStyle = layer ? light + '88' : '#ffb9d149';
+                for (let row = 0; y + row * 10 < ground - 12; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        if ((row * 7 + col * 5 + n) % 11 < 5) {
+                            ctx.fillRect(x + wide * .3 + col * size * .19, y + row * 10 + 6, size * .1, 3);
+                        }
+                    }
+                }
+            }
+        }
+        ctx.fillStyle = gradient(ground - 80, ground, '#17123900', '#171239bd');
+        ctx.fillRect(0, ground - 80, w, 82);
+        ctx.fillStyle = gradient(ground, h, '#594baf', '#292255', '#111334');
+        ctx.fillRect(0, ground, w, h - ground);
+        ctx.fillStyle = '#1c194b';
+        ctx.fillRect(0, ground + 16, w, 6);
+        ctx.fillStyle = '#69fafa';
+        ctx.fillRect(0, ground, w, 4);
+        ctx.fillStyle = '#ac78ea99';
+        for (let x = -(offset % 72); x < w + 60; x += 72) {
+            ctx.beginPath();
+            ctx.moveTo(x, ground + 4);
+            ctx.lineTo(x + 4, ground + 4);
+            ctx.lineTo(x - 7, ground + 16);
+            ctx.lineTo(x - 11, ground + 16);
+            ctx.fill();
+            ctx.fillRect(x, ground + 25, 48, 3);
+        }
+    }
+
+    function obstacle({ ctx, box, path, gradient, oval, glow }, { x, drone }) {
+        ctx.save();
+        ctx.translate(x, ground);
+        const red = gradient(drone ? -82 : -48, drone ? -34 : 0, '#ff947e', '#fc315c', '#a21861');
+        glow(0, drone ? -53 : -25, 46, '#ff345670');
+        if (drone) {
+            for (const side of [-1, 1]) {
+                box(side * 24 - 3, -76, 6, 22, 3, '#4e3787', '#221744', 2);
+                oval(side * 24, -76, 16, 3, '#ffbdce');
+                box(side * 24 - 8, -62, 16, 18, 5, red, '#2c1642', 2);
+            }
+            box(-21, -72, 42, 38, 14, red, '#2b1541', 3);
+            box(-16, -65, 32, 18, 9, '#39143b');
+            path('M-9 -58L-4 -55M9 -58L4 -55', null, '#ffd08f', 4);
+            path('M-7 -42L0 -37L7 -42', null, 'white', 3);
+        } else {
+            box(-22, -46, 44, 46, 6, red, '#2b1541', 3);
+            box(-17, -41, 34, 4, 2, '#ffcb8a');
+            box(-17, -32, 34, 25, 5, '#811e50');
+            path('M-9 -16L0 -25L9 -16', null, '#fff1c4', 5);
+        }
+        ctx.restore();
+    }
+
+    function draw(pen) {
+        city(pen);
+        if (!speed) return;
+        const { ctx, glow, oval, path, sparkle } = pen;
+        for (const item of obstacles) obstacle(pen, item);
+        for (const star of stars) {
+            ctx.save();
+            ctx.translate(star.x, ground - star.height);
+            glow(0, 0, 22, '#ffdc5680');
+            path('M0 -13L4 -5L13 -4L7 3L8 12L0 8L-8 12L-7 3L-13 -4L-4 -5Z', '#ffca30', '#fff2ab', 2.5);
+            path('M0 -10L2 -3L-8 -3L-3 -4Z', '#fffcdb');
+            ctx.restore();
+        }
+        for (const s of sparks) sparkle(s.x, ground - s.height, s.life * .35, '#fff17c');
+        const sliding = duck && !altitude;
+        const stride = altitude ? .98 : Math.sin(distance * .066);
+        oval(playerX, ground + 5, 25 - altitude / 10, 5, '#120b3ca8');
+        ctx.save();
+        ctx.translate(playerX, ground - altitude);
+        runner(pen, stride, sliding, altitude > 0);
+        ctx.restore();
+    }
+
+    function spawn(x) {
+        const drone = count === 1 || (count > 2 && Math.random() < .35);
+        count++;
+        obstacles.push({ x, drone });
+        // Trace a safe path over crates or under drones.
+        for (let i = -1; i <= 1; i++) {
+            stars.push({ x: x + i * 47, height: drone ? 15 : 144 - i * i * 22 });
+        }
+    }
+
+    function reset() {
+        obstacles.length = stars.length = sparks.length = 0;
+        altitude = velocity = distance = count = queued = meters = 0;
+        duck = false;
+        speed = 4.4;
+        stat.textContent = '0 m';
+        spawn(Math.min(view.w - 54, 570));
+    }
+
     function update() {
-        if (gameState !== 'playing') return;
-        frameCount++;
+        if (queued > 0 && !altitude) {
+            velocity = 11.6;
+            queued = 0;
+        }
+        if (queued) queued--;
+        velocity -= duck ? 1.1 : .54;
+        altitude = Math.max(0, altitude + velocity);
+        if (!altitude) velocity = 0;
+        speed = Math.min(7.8, 4.4 + distance / 7200);
         distance += speed;
-
-        // Gradual speed increase, max 5
-        speed = Math.min(5, 1 + frameCount * 0.0003);
-
-        // Ground scroll
-        groundOffset = (groundOffset + speed) % 80;
-
-        // Player physics
-        if (!player.grounded) {
-            player.vy += GRAVITY;
-            player.y += player.vy;
-            if (player.y >= GROUND_Y) {
-                player.y = GROUND_Y;
-                player.vy = 0;
-                player.jumping = false;
-                player.grounded = true;
-            }
-        }
-
-        // Player height when ducking
-        var pH = player.ducking ? 25 : player.h;
-
-        // Spawn obstacles
-        nextObstacleIn--;
-        if (nextObstacleIn <= 0) {
-            var type = ERROR_TYPES[Math.floor(Math.random() * ERROR_TYPES.length)];
-            obstacles.push({
-                x: W + 20,
-                y: GROUND_Y - type.h,
-                w: type.w,
-                h: type.h,
-                label: type.label,
-                color: type.color
-            });
-            nextObstacleIn = Math.floor(100 + Math.random() * 80 - speed * 5);
-            nextObstacleIn = Math.max(60, nextObstacleIn);
-        }
-
-        // Spawn collectibles
-        nextCollectIn--;
-        if (nextCollectIn <= 0) {
-            var ct = COLLECT_TYPES[Math.floor(Math.random() * COLLECT_TYPES.length)];
-            var cy = GROUND_Y - 50 - Math.random() * 60;
-            collectibles.push({
-                x: W + 20,
-                y: cy,
-                label: ct.label,
-                points: ct.points,
-                size: 20,
-                seed: Math.random() * 100
-            });
-            nextCollectIn = Math.floor(80 + Math.random() * 120);
-        }
-
-        // Move obstacles
-        for (var i = obstacles.length - 1; i >= 0; i--) {
-            obstacles[i].x -= speed * 2.5;
-            if (obstacles[i].x + obstacles[i].w < 0) {
-                obstacles.splice(i, 1);
-                score++;
-                continue;
-            }
-            // Collision (AABB)
-            var o = obstacles[i];
-            var px = player.x, py = player.y - pH, pw = player.w;
-            if (px + pw > o.x + 4 && px < o.x + o.w - 4 &&
-                py + pH > o.y + 4 && py < o.y + o.h - 4) {
-                die();
+        const m = Math.floor(distance / 24);
+        if (meters !== m) stat.textContent = (meters = m) + ' m';
+        const height = duck && !altitude ? 26 : 56;
+        for (const item of obstacles) {
+            item.x -= speed;
+            const diff = item.x - playerX;
+            const range = item.drone ? 40 : 34;
+            const hit = item.drone ? altitude < 72 && altitude + height > 36 : altitude < 44;
+            if (Math.abs(diff) < range && hit) {
+                api.end('Run over', meters + ' m  ·  ' + (item.drone ? 'Slide under drones' : 'Jump over crates'));
                 return;
             }
-        }
-
-        // Move collectibles
-        for (var j = collectibles.length - 1; j >= 0; j--) {
-            collectibles[j].x -= speed * 2.5;
-            if (collectibles[j].x < -30) {
-                collectibles.splice(j, 1);
-                continue;
-            }
-            var c = collectibles[j];
-            var cpx = player.x + player.w / 2;
-            var cpy = player.y - pH / 2;
-            var dx = cpx - c.x;
-            var dy = cpy - c.y;
-            if (Math.sqrt(dx * dx + dy * dy) < 25) {
-                score += c.points;
-                collectibles.splice(j, 1);
+            if (diff < -range && !item.passed) {
+                item.passed = true;
+                api.add(1);
             }
         }
-
-        // Move bg clouds
-        for (var b = 0; b < bgElements.length; b++) {
-            bgElements[b].x -= bgElements[b].speed * speed;
-            if (bgElements[b].x + bgElements[b].w < 0) {
-                bgElements[b].x = W + Math.random() * 100;
+        if (obstacles[0].x < -50) obstacles.shift();
+        const last = obstacles.at(-1);
+        if (last.x < view.w) spawn(last.x + speed * (74 + Math.random() * 22));
+        for (let i = stars.length - 1; i >= 0; i--) {
+            const star = stars[i];
+            star.x -= speed;
+            if (star.x < -16) stars.splice(i, 1);
+            else if (Math.abs(star.x - playerX) < 26 &&
+                star.height > altitude - 9 && star.height < altitude + height + 9) {
+                api.add(1);
+                stars.splice(i, 1);
+                if (!api.reduced) {
+                    for (let j = -1; j <= 1; j++) sparks.push({ ...star, life: 18, dx: j * 1.8 });
+                }
             }
         }
+        for (const s of sparks) {
+            s.x += s.dx;
+            s.height += (s.life-- - 5) * .25;
+        }
+        while (sparks[0]?.life <= 0) sparks.shift();
     }
 
-    function die() {
-        gameState = 'dead';
-        deathMessage = DEATH_MESSAGES[Math.floor(Math.random() * DEATH_MESSAGES.length)];
-        if (score > highScore) {
-            highScore = score;
-            try { localStorage.setItem('swiftRunnerHigh', String(highScore)); }
-            catch { /* Keep the high score in memory. */ }
-        }
-    }
-
-    // --- Render ---
-    function render() {
-        // Sky gradient
-        var skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        skyGrad.addColorStop(0, '#0d1b2a');
-        skyGrad.addColorStop(1, '#1b2838');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, GROUND_Y);
-
-        // Ground
-        ctx.fillStyle = '#1a1a2e';
-        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-
-        // Ground line
-        ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, GROUND_Y);
-        ctx.lineTo(W, GROUND_Y);
-        ctx.stroke();
-
-        // Ground dashes (scrolling)
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 1;
-        for (var g = -groundOffset; g < W; g += 80) {
-            ctx.beginPath();
-            ctx.moveTo(Math.round(g), GROUND_Y + 15);
-            ctx.lineTo(Math.round(g + 30), GROUND_Y + 15);
-            ctx.stroke();
-        }
-
-        // Background clouds
-        for (var b = 0; b < bgElements.length; b++) {
-            var cloud = bgElements[b];
-            ctx.fillStyle = 'rgba(255,255,255,0.03)';
-            ctx.beginPath();
-            ctx.ellipse(cloud.x + cloud.w / 2, cloud.y, cloud.w / 2, 15, 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        // Stars
-        ctx.fillStyle = 'rgba(255,255,255,0.2)';
-        for (var s = 0; s < 30; s++) {
-            var sx = ((s * 137 + 50) % W);
-            var sy = ((s * 71 + 10) % (GROUND_Y - 30));
-            ctx.fillRect(sx, sy, 1, 1);
-        }
-
-        // Draw obstacles
-        for (var i = 0; i < obstacles.length; i++) {
-            drawObstacle(obstacles[i]);
-        }
-
-        // Draw collectibles
-        for (var j = 0; j < collectibles.length; j++) {
-            drawCollectible(collectibles[j]);
-        }
-
-        // Draw player
-        drawPlayer();
-
-        // HUD
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 18px -apple-system, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('Score: ' + score, 20, 30);
-
-        ctx.textAlign = 'right';
-        ctx.font = '12px monospace';
-        ctx.fillStyle = '#ced9e4';
-        var dist = Math.floor(distance / 10);
-        ctx.fillText(dist + 'm  |  ' + speed.toFixed(1) + 'x', W - 20, 30);
-
-        // Overlays
-        if (gameState === 'start') {
-            drawOverlay('🏃 Swift Runner', 'Run through the Xcode workspace!', 'Space or ↑ to jump  •  ↓ to duck', 'Tap or press Space to start');
-        } else if (gameState === 'dead') {
-            drawOverlay(deathMessage, 'Score: ' + score + '  •  Distance: ' + dist + 'm', 'Tap or press Space to restart', 'High Score: ' + highScore);
-        }
-    }
-
-    function drawObstacle(o) {
-        var ox = Math.round(o.x);
-        var oy = Math.round(o.y);
-        // Error block
-        ctx.fillStyle = o.color;
-        ctx.globalAlpha = 0.85;
-        roundRect(ctx, ox, oy, o.w, o.h, 4);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        // Border
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-        ctx.lineWidth = 1;
-        roundRect(ctx, ox, oy, o.w, o.h, 4);
-        ctx.stroke();
-
-        // Label (only if wide enough)
-        if (o.w > 35) {
-            ctx.fillStyle = 'rgba(255,255,255,0.9)';
-            ctx.font = 'bold 8px monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(o.label, ox + o.w / 2, oy + o.h / 2 + 3);
-        }
-    }
-
-    function drawCollectible(c) {
-        // Gentle floating
-        var bob = Math.sin(frameCount * 0.02 + c.seed) * 1.5;
-        var cx = Math.round(c.x);
-        var cy = Math.round(c.y + bob);
-        ctx.font = '18px serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(c.label, cx, cy);
-
-        // Glow
-        ctx.fillStyle = 'rgba(80,250,123,0.12)';
-        ctx.beginPath();
-        ctx.arc(cx, cy - 5, 14, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    function drawPlayer() {
-        var pH = player.ducking ? 25 : player.h;
-        var px = Math.round(player.x);
-        var py = Math.round(player.y - pH);
-
-        // Shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        ctx.beginPath();
-        ctx.ellipse(px + player.w / 2, GROUND_Y + 2, player.w * 0.5, 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Body
-        var bodyGrad = ctx.createLinearGradient(px, py, px + player.w, py + pH);
-        bodyGrad.addColorStop(0, '#FF6F59');
-        bodyGrad.addColorStop(1, '#F05138');
-        ctx.fillStyle = bodyGrad;
-        roundRect(ctx, px, py, player.w, pH, 6);
-        ctx.fill();
-
-        // Eyes
-        var eyeY = py + 10;
-        ctx.fillStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(px + 10, eyeY, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px + 22, eyeY, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#1a1a2e';
-        ctx.beginPath();
-        ctx.arc(px + 11, eyeY, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px + 23, eyeY, 2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Swift chevron on body
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(px + 10, py + pH - 18);
-        ctx.lineTo(px + 16, py + pH - 12);
-        ctx.lineTo(px + 22, py + pH - 18);
-        ctx.stroke();
-
-        // Running legs animation (slow, smooth)
-        if (player.grounded && gameState === 'playing') {
-            var legPhase = Math.sin(frameCount * 0.12) * 5;
-            ctx.strokeStyle = '#FF6F59';
-            ctx.lineWidth = 3;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(px + 10, py + pH);
-            ctx.lineTo(Math.round(px + 10 + legPhase), py + pH + 10);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(px + 20, py + pH);
-            ctx.lineTo(Math.round(px + 20 - legPhase), py + pH + 10);
-            ctx.stroke();
-        }
-    }
-
-    function roundRect(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.lineTo(x + w - r, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + r);
-        c.lineTo(x + w, y + h - r);
-        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        c.lineTo(x + r, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - r);
-        c.lineTo(x, y + r);
-        c.quadraticCurveTo(x, y, x + r, y);
-        c.closePath();
-    }
-
-    function drawOverlay(title, subtitle, hint, extra) {
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(0, 0, W, H);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.07)';
-        roundRect(ctx, W / 2 - 250, H / 2 - 100, 500, 200, 16);
-        ctx.fill();
-
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 27px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(title, W / 2, H / 2 - 45);
-
-        ctx.font = '20px -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.fillText(subtitle, W / 2, H / 2 - 10);
-
-        ctx.font = '18px -apple-system, sans-serif';
-        ctx.fillStyle = '#ced9e4';
-        ctx.fillText(hint, W / 2, H / 2 + 20);
-
-        if (extra) {
-            ctx.font = 'bold 20px -apple-system, sans-serif';
-            ctx.fillStyle = '#F05138';
-            ctx.fillText(extra, W / 2, H / 2 + 55);
-        }
-    }
-
-    function startPlaying() {
-        gameState = 'playing';
-        resetGame();
-        lastFrame = performance.now();
-        animFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    // The original physics uses 60 ticks per second, even on ProMotion displays.
-    function gameLoop(now) {
-        var elapsed = Math.min(now - lastFrame, 5 * step);
-        if (elapsed >= step) {
-            lastFrame = now - elapsed % step;
-            while (elapsed >= step && gameState === 'playing') {
-                update();
-                elapsed -= step;
+    return {
+        height: 460, minWidth: 514, key: 'swiftRunnerHigh',
+        description: 'Jump over crates. Slide under drones.',
+        hint: matchMedia('(any-pointer: coarse)').matches ? 'Tap to jump. Hold ↓ to slide.' : 'Space or ↑ to jump. Hold ↓ to slide.',
+        start: 'Start run', hero, reset, update, draw, release, action,
+        keydown(e) {
+            if (['ArrowDown', 'KeyS'].includes(e.code)) {
+                e.preventDefault();
+                duck = true;
             }
-            render();
-        }
-        animFrameId = gameState === 'playing' ? requestAnimationFrame(gameLoop) : null;
-    }
-
-    function stop() {
-        if (animFrameId !== null) cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-        gameState = 'start';
-    }
-
-    window.SwiftRunner = {
-        init: function () {
-            stop();
-            resetGame();
-            render();
-            canvas.focus({ preventScroll: true });
         },
-        pause: function () {
-            if (gameState !== 'playing') return;
-            gameState = 'paused';
-            cancelAnimationFrame(animFrameId);
-            animFrameId = null;
-            releaseDuck();
-        },
-        resume: function () {
-            canvas.focus({ preventScroll: true });
-            if (gameState !== 'paused') return;
-            gameState = 'playing';
-            lastFrame = performance.now();
-            animFrameId = requestAnimationFrame(gameLoop);
-        },
-        stop: stop
+        resize(next) { ground = next.h - Math.max(88, 68 * next.h / field.clientHeight); }
     };
-
-})();
+};

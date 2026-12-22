@@ -1,0 +1,13 @@
+.game-controls { display: none; }
+@media (any-pointer: coarse) {
+    .game-controls {
+        position: absolute; inset: auto 10px 9px;
+        display: flex; gap: 10px; touch-action: none;
+    }
+    .game-controls button {
+        flex: 1; min-height: 44px; border-radius: 14px; font-weight: 750;
+        background: #191434e0; border: 1px solid #ffffff45; touch-action: none;
+    }
+    .game-controls button:active { background: #5350a9; }
+}
+.game-container:not([data-mode="playing"]) .game-controls { display: none; }
