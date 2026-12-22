@@ -111,6 +111,11 @@ h1 { font-size: clamp(1.55rem, 7.2vw, 2.25rem); letter-spacing: -.042em; margin:
     flex: none; border-radius: 23%; background: white;
     box-shadow: 0 2px 5px #0f29431c, 0 0 0 1px #0f29430a;
 }
+:is(.list, .files, #results) img.app-icon {
+    background: transparent; box-shadow: none; border-radius: 0;
+}
+/* The macOS artwork occupies 80% of each source image. Keep the layout and hover transform intact. */
+.app-icon.inset { scale: 1.25; }
 .list > :is(:hover,:focus-visible) strong { color: var(--blue); }
 .list > :is(:hover,:focus-visible)::after { color: var(--blue); }
 

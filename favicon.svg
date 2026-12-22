@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#667eea"/>
-      <stop offset="100%" style="stop-color:#764ba2"/>
+    <linearGradient id="bb-tide" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#b4ffda"/><stop offset="1" stop-color="#53d5ec"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <text x="64" y="92" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="80" font-weight="700" fill="white" text-anchor="middle">B</text>
+  <rect x=".5" y=".5" width="95" height="95" rx="48" fill="url(#bb-tide)" stroke="#32c5bc"/>
+  <g transform="translate(7 0) skewX(-8)" fill-rule="evenodd">
+    <path fill="#103852" d="M11 26H28C45 26 48 42 39 47C50 51 47 70 29 70H11ZM22 35V44H28C35 44 35 35 28 35ZM22 52V61H29C37 61 37 52 29 52Z"/>
+    <path fill="#103852" d="M50 26H67C84 26 87 42 78 47C89 51 86 70 68 70H50ZM61 35V44H67C74 44 74 35 67 35ZM61 52V61H68C76 61 76 52 68 52Z"/>
+  </g>
 </svg>
