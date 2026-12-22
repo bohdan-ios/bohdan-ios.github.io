@@ -102,6 +102,11 @@
                 scoreNode.textContent = score;
                 return score;
             },
+            // A failed level can be retried without ending the run or saving a best.
+            failLevel(title, summary, hint) {
+                lastEnd = performance.now();
+                showMenu('failed', title, summary, 'Restart level', hint);
+            },
             end(title, note) {
                 if (score > best) {
                     best = score;
@@ -131,20 +136,29 @@
         } else {
             find('.game-hero').innerHTML = game.icon;
         }
-        find('.game-hint').textContent = game.hint;
+        let restart;
+        if (game.restartLevel) {
+            restart = document.createElement('button');
+            restart.className = 'game-restart';
+            restart.textContent = 'Restart level';
+            restart.onclick = () => begin(true);
+            play.after(restart);
+        }
 
         function focus() {
             if (active) (menu.hidden ? field : play).focus({ preventScroll: true });
         }
 
-        function showMenu(state, title, summary, action) {
+        function showMenu(state, title, summary, action, hint = game.hint) {
             mode = root.dataset.mode = state;
             cancelAnimationFrame(frame);
             game.release?.();
             field.inert = pauseButton.hidden = true;
             find('h3').textContent = title;
             find('.game-summary').textContent = summary;
+            find('.game-hint').textContent = hint;
             play.textContent = action;
+            if (restart) restart.hidden = state !== 'paused';
             menu.hidden = false;
             focus();
         }
@@ -188,10 +202,12 @@
             if (mode === 'playing') frame = requestAnimationFrame(tick);
         }
 
-        function begin() {
+        function begin(retry = false) {
             if (!active || mode === 'playing' || performance.now() - lastEnd < 260) return;
             if (!view.w) resize();
-            if (mode !== 'paused') {
+            if (mode === 'failed' || retry) {
+                game.restartLevel();
+            } else if (mode !== 'paused') {
                 scoreNode.textContent = score = 0;
                 game.reset();
             }
@@ -205,7 +221,7 @@
             frame = requestAnimationFrame(tick);
         }
 
-        play.addEventListener('click', begin);
+        play.addEventListener('click', () => begin());
         pauseButton.addEventListener('click', pauseRound);
         if (game.action) {
             menu.addEventListener('click', e => { if (!play.contains(e.target)) begin(); });
@@ -252,6 +268,7 @@
                 active = false;
                 cancelAnimationFrame(frame);
                 observer.disconnect();
+                game.stop?.();
                 if (game.snapshot) delete window[game.snapshot.name];
                 root.remove();
             }

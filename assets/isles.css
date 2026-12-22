@@ -1,0 +1,129 @@
+#isles .game-container {
+    background: radial-gradient(ellipse at 48% 42%, #98fff050 12%, transparent 63%),
+        linear-gradient(160deg, #82ffff44, transparent 50%, #003e864a), var(--water, #1abcca);
+}
+#isles .game-hero { display: none; }
+#isles .game-container[data-mode="start"] .game-menu {
+    justify-content: flex-end; padding-bottom: 5cqh;
+    background: linear-gradient(transparent 32%, #14336146 53%, #072750a6);
+}
+#isles .game-container[data-mode="start"] h3 { font-size: min(10cqw, 9cqh, 64px); }
+#isles .game-container[data-mode="start"] .game-play { margin-block: 3.6cqh 2.7cqh; }
+#isles .game-container[data-mode="start"] .game-summary { margin-top: 1.4cqh; }
+#isles .game-container:not([data-mode="playing"]) .isles-lives { display: none; }
+#isles .game-container:not([data-mode="playing"]) .playfield { visibility: hidden; }
+#isles .game-container[data-mode="playing"] .game-best { display: none; }
+#isles .game-hud .isles-lives { margin-left: auto; gap: 3px; padding-inline: 11px; }
+.isles-lives svg { width: 19px; height: 19px; fill: #ff5368; stroke: #ffacac; stroke-width: 1.2; }
+.isles-lives svg.lost { fill: #ffffff0d; stroke: #839bb7; }
+#isles .game-restart {
+    min-height: 44px; padding: 8px 23px; border-radius: 24px; margin-bottom: 14px;
+    font-weight: 750; background: #0a2546ef; border: 1px solid #ffffff70;
+}
+#isles .game-restart:hover { background: #183f6c; }
+@container (width < 475px) {
+    #isles .game-stat span { display: none; }
+    #isles .game-hud .isles-lives { padding-inline: 8px; gap: 2px; }
+    .isles-lives svg { width: 16px; height: 16px; }
+}
+@container (width < 330px) {
+    #isles .game-hud { inset-inline: 5px; }
+    #isles .game-hud > :is(.game-stat,.game-score) { padding-inline: 6px; }
+    #isles .game-hud .isles-lives { padding-inline: 6px; gap: 1px; }
+    .isles-lives svg { width: 14px; height: 14px; }
+}
+@container (height < 330px) {
+    #isles .game-restart { margin-bottom: 4px; }
+    #isles .game-container[data-mode="paused"] .game-hint { display: none; }
+}
+#isles .game-hud { inset: 10px 12px auto; }
+#isles .game-hud > * { background: #0a2a52e8; }
+#isles .playfield { --tray: clamp(104px, 19cqw, 133px); }
+.isles-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.isles-stage {
+    position: absolute; inset: 0 0 var(--tray);
+    cursor: grab; touch-action: none;
+}
+.isles-stage:active { cursor: grabbing; }
+#isles .isles-stage { outline-offset: -3px; }
+.isles-tools, .isles-tray, .isles-note, .isles-next {
+    position: absolute; left: 50%; transform: translateX(-50%);
+}
+.isles-tools {
+    bottom: calc(var(--tray) + 4px); display: flex; align-items: center;
+    border-radius: 30px; background: #09294fdf; box-shadow: inset 0 1px #fff4;
+}
+.isles-tools button { font-size: 23px; min-width: 44px; height: 44px; border-radius: 24px; }
+.isles-tools button:nth-child(2) { font-size: 13px; white-space: nowrap; padding-inline: 7px; }
+.isles-tools button:disabled { opacity: .45; cursor: default; }
+.isles-tools button:enabled:hover { background: #ffffff20; }
+.isles-tray {
+    bottom: 8px; width: min(96%, 584px); height: calc(var(--tray) - 16px);
+    background: #08254af2; border: 1px solid #ffffff54; box-shadow: 0 7px 18px #05274b29;
+    border-radius: 20px; overflow: hidden; padding: 7px clamp(6px, 2cqw, 13px);
+    display: flex; flex-direction: column; gap: 4px;
+}
+.isles-tray > div { display: flex; justify-content: space-between; align-items: center; }
+.isles-tray > div:first-child { padding-inline: 5px; font-size: clamp(11px, 2.6cqw, 14px); }
+.isles-tray span { color: #bbe8f6; font-weight: 500; }
+.isles-list { min-height: 0; flex: 1; gap: 4px; }
+.isles-list button {
+    position: relative; height: 100%; flex: 1; min-width: 0;
+    display: flex; align-items: center; flex-direction: column; gap: 2px;
+    border-radius: 11px; font-size: clamp(9px, 2.42cqw, 13px);
+    letter-spacing: -.02em; overflow-wrap: normal; font-weight: 650;
+}
+.isles-list canvas { width: 100%; flex: 1; min-height: 0; object-fit: contain; border-radius: 11px; background: #fff2; }
+.isles-list button:enabled:hover canvas { background: #ffffff42; }
+.isles-list button:disabled { color: #75ffd5; cursor: default; }
+.isles-list button:disabled canvas { opacity: .25; background: #72ffd680; }
+.isles-list button:disabled::after { content: "✓"; position: absolute; top: 36%; transform: translateY(-50%); font-size: 25px; font-weight: 950; }
+#isles .isles-list button { outline-offset: 0; }
+.isles-note, .isles-next {
+    white-space: nowrap; background: #0a2851f2; padding: 9px 15px; border-radius: 24px;
+    font-size: clamp(13px, 3.1cqw, 18px); color: #fff;
+}
+.isles-note { top: 62px; pointer-events: none; }
+.isles-note:empty { display: none; }
+.isles-next { bottom: calc(var(--tray) + 4px); background: var(--accent); color: #102244; min-height: 46px; width: 218px; font-weight: 850; }
+.isles-ring, .isles-hit, .isles-miss {
+    position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; pointer-events: none;
+    border-radius: 50%; border: 3px solid #fff566; box-shadow: 0 0 0 2px #87391183, 0 0 22px #fff148;
+}
+.isles-cursor {
+    position: absolute; width: 21px; height: 21px; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #123; pointer-events: none;
+}
+.isles-hit, .isles-miss { width: 19px; animation: isles-tap .51s ease-out forwards; }
+.isles-miss { border: 3px solid #ff4056; background: #e3002233; box-shadow: 0 0 0 2px #fff9; }
+.isles-miss::after {
+    content: '×'; position: absolute; inset: 0; display: grid; place-content: center;
+    font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #b70b33;
+}
+@keyframes isles-tap { to { width: 70px; opacity: 0; } }
+:root[data-motion="reduce"] :is(.isles-miss,.isles-hit) { animation: none; }
+@container (height < 500px) {
+    #isles .game-hud { inset: 5px 6px auto; }
+    #isles .isles-note { top: 49px; }
+    #isles .playfield { --tray: 96px; }
+    #isles .game-container[data-mode="start"] .game-hint { font-size: 12px; }
+    #isles .game-container[data-mode="start"] .game-play { min-height: 40px; padding: 5px 24px; }
+}
+@container (height < 390px) and (aspect-ratio > 1) {
+    #isles .game-container[data-mode="start"] .game-menu {
+        width: 50%; left: auto; justify-content: safe center; padding: 8px;
+        background: linear-gradient(90deg, transparent, #0730667a);
+    }
+    #isles .game-container[data-mode="start"] h3 { font-size: min(6cqw, 10cqh); }
+    #isles .isles-tools { left: 6px; transform: none; flex-direction: column; bottom: 7px; }
+    #isles .isles-tools button:nth-child(2) { font-size: 0; }
+    #isles .isles-tools button:nth-child(2)::after { content: "↺"; font-size: 21px; }
+    #isles .isles-tray { left: auto; right: 7px; width: 125px; transform: none; top: 54px; bottom: 7px; height: auto; }
+    #isles .isles-tray span { display: none; }
+    #isles .isles-list { flex-direction: column; gap: 2px; }
+    #isles .isles-list button { flex-direction: row; width: 100%; min-height: 0; font-size: 11px; }
+    #isles .isles-list canvas { height: 100%; max-width: 35px; }
+    #isles .isles-stage { inset: 0 132px 0 48px; }
+    #isles .isles-note { left: 43%; font-size: 12px; }
+    #isles .isles-next { bottom: 9px; left: 43%; }
+}
