@@ -20,8 +20,10 @@
     <meta name="twitter:description" content="Native apps in Swift and SwiftUI. Explore LanguageFlag, QuickOpenApp and my developer tools.">
     <meta name="twitter:image" content="https://bohdanios.com/assets/bohdan-portfolio.jpg">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="preload" href="assets/wallpaper.webp" as="image" media="(min-width: 1000px) and (min-height: 650px)">
+    <script src="assets/preferences.js"></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assets/desktop.css">
+    <script src="assets/desktop.js" defer></script>
     <script src="script.js" data-src="particle-bird.js" data-href="games.css" defer></script>
     <script type="application/ld+json">
     {
@@ -40,6 +42,42 @@
 </head>
 <body>
     <a class="skip" href="#work">Skip to projects</a>
+    <nav id="menubar" aria-label="Menu bar" hidden>
+        <div class="system">
+            <button id="system-button" aria-controls="system-menu" aria-expanded="false">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M10 7h7c7 0 8 7 4 9 5 2 4 9-3 9h-8Zm4 3v4h3c3 0 3-4 0-4Zm0 7v5h4c3 0 3-5 0-5Z" fill="#153455"/></svg>
+                Bohdan
+            </button>
+            <div id="system-menu" hidden>
+                <button data-window="about">About This Mac</button>
+                <button data-window="settings">System Settings…</button>
+                <hr>
+                <button data-window="finder">Finder</button>
+                <button data-search>Spotlight <kbd>⌘ K</kbd></button>
+                <button data-window="playground">Playground</button>
+                <hr>
+                <a href="cv/">View CV</a>
+                <button data-window="contact">Contact me</button>
+            </div>
+        </div>
+        <button class="menu-link" data-window="finder">Finder</button>
+        <button class="menu-link" data-window="playground">Playground</button>
+        <button class="menu-link" data-window="contact">Contact</button>
+        <div class="utilities">
+            <button id="quick-theme" aria-label="Toggle appearance">
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+            </button>
+            <button data-search aria-label="Spotlight" title="Spotlight (⌘ K / Ctrl K)" aria-keyshortcuts="Meta+k Control+k">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16 16 5 5"/></svg>
+                <kbd>⌘ K</kbd>
+            </button>
+            <button data-window="settings" aria-label="System Settings" title="System Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="3.5"/><rect x="2" y="14" width="20" height="7" rx="3.5"/><circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="17" cy="17.5" r="1" fill="currentColor"/></svg>
+            </button>
+            <time id="clock"><span></span><span></span></time>
+        </div>
+    </nav>
     <div class="macos-desktop" aria-hidden="true"><canvas id="particleBirdCanvas"></canvas></div>
     <main>
         <div class="profile">
@@ -59,15 +97,15 @@
             <section id="work" aria-labelledby="work-title">
                 <h2 id="work-title">Selected work</h2>
                 <div class="list" id="projects">
-                    <a href="https://languageflag.bohdanios.com/" data-window="languageflag">
+                    <a href="https://languageflag.bohdanios.com/" data-window="languageflag" data-groups="mac open" data-keywords="Swift SwiftUI AppKit keyboard language layout">
                         <img src="assets/languageflag-icon.webp" alt="" width="48" height="48">
                         <span><strong>LanguageFlag</strong>See your keyboard layout as you switch.</span>
                     </a>
-                    <a href="https://quickopenapp.bohdanios.com/" data-window="quickopenapp">
+                    <a href="https://quickopenapp.bohdanios.com/" data-window="quickopenapp" data-groups="mac" data-keywords="Swift SwiftUI AppKit StoreKit launcher shortcuts">
                         <img src="assets/quickopenapp-icon.webp" alt="" width="48" height="48">
                         <span><strong>QuickOpenApp</strong>Launch Mac apps right at your cursor.</span>
                     </a>
-                    <a href="https://scrcpy.bohdanios.com/" data-window="scrcpy">
+                    <a href="https://scrcpy.bohdanios.com/" data-window="scrcpy" data-groups="web open" data-keywords="Android JavaScript mirroring command line">
                         <img src="assets/scrcpy-generator-icon.svg" alt="" width="48" height="48">
                         <span><strong>scrcpy Generator</strong>Build Android mirroring commands visually.</span>
                     </a>
@@ -83,7 +121,7 @@
                 <defs><linearGradient id="folder-paint" x2="0" y2="1"><stop stop-color="#73e0ff"/><stop offset="1" stop-color="#24aff9"/></linearGradient></defs>
                 <rect x="4" y="21" width="52" height="29" rx="5" fill="url(#folder-paint)"/>
             </svg>
-        </span>Projects</button>
+        </span>Finder</button>
         <button data-window="about"><span class="tile person">
             <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="21" r="10"/><path d="M11 48C11 29 49 29 49 48Q30 53 11 48"/></svg>
         </span>About me</button>
@@ -114,8 +152,82 @@
         </header>
     </template>
 
-    <dialog id="finder" aria-label="Projects">
-        <div class="pane"><div class="list" id="all-projects"></div></div>
+    <dialog id="finder" aria-label="Finder">
+        <div class="finder-layout">
+            <nav aria-label="Project categories" id="categories">
+                <h2>Collections</h2>
+                <button data-group="all" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>All projects</button>
+                <button data-group="mac" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>macOS</button>
+                <button data-group="ios" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>iOS</button>
+                <button data-group="web" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>Web</button>
+                <button data-group="open" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Open Source</button>
+            </nav>
+            <div class="finder-main">
+                <div class="finder-tools">
+                    <div class="segmented" role="group" aria-label="Finder view">
+                        <button data-view="grid" aria-label="Icon view" title="Icon view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+                        <button data-view="list" aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg></button>
+                    </div>
+                    <input type="search" placeholder="Search projects" id="finder-search" aria-label="Search projects" autocomplete="off">
+                </div>
+                <div class="files" id="all-projects">
+                    <a href="https://github.com/bohdan-ios/must-have-tools-for-iOS" target="_blank" rel="noopener" data-groups="ios open" data-keywords="iPhone Xcode developer tools utilities">
+                        <span class="file-symbol" aria-hidden="true">⌘</span>
+                        <span><strong>iOS Developer Tools</strong>Tools on GitHub ↗</span>
+                    </a>
+                </div>
+                <div id="finder-empty" hidden>No matching projects. <button>Clear filters</button></div>
+                <p id="finder-count" role="status"></p>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="spotlight" aria-label="Spotlight">
+        <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16 16 5 5"/></svg>
+            <input type="text" id="spotlight-input" aria-label="Spotlight Search" placeholder="Spotlight Search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="true" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus>
+            <button aria-label="Close Spotlight" id="dismiss-search">×</button>
+        </div>
+        <div id="results" role="listbox" aria-label="Search results"></div>
+        <p id="search-empty" role="status" hidden>No results. Try a project name or “settings”.</p>
+        <footer><span>↑ ↓ Navigate</span><span>↵ Open</span><span>Esc Close</span></footer>
+    </dialog>
+
+    <dialog id="settings" aria-label="System Settings">
+        <form class="pane" id="preferences">
+            <fieldset>
+                <legend>Appearance</legend>
+                <div class="choice-row">
+                    <label><input type="radio" name="theme" value="auto"><span class="display-sample auto"></span>Auto</label>
+                    <label><input type="radio" name="theme" value="light"><span class="display-sample light"></span>Light</label>
+                    <label><input type="radio" name="theme" value="dark"><span class="display-sample dark"></span>Dark</label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Accent color</legend>
+                <div class="swatches">
+                    <label title="Blue"><input type="radio" name="accent" value="blue" aria-label="Blue"><span></span></label>
+                    <label title="Purple"><input type="radio" name="accent" value="purple" aria-label="Purple"><span></span></label>
+                    <label title="Rose"><input type="radio" name="accent" value="rose" aria-label="Rose"><span></span></label>
+                    <label title="Green"><input type="radio" name="accent" value="green" aria-label="Green"><span></span></label>
+                    <label title="Orange"><input type="radio" name="accent" value="orange" aria-label="Orange"><span></span></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Wallpaper</legend>
+                <div class="choice-row wallpapers">
+                    <label><input type="radio" name="wall" value="default"><span class="original"></span>Default</label>
+                    <label><input type="radio" name="wall" value="aurora"><span class="aurora"></span>Aurora</label>
+                    <label><input type="radio" name="wall" value="sunset"><span class="sunset"></span>Sunset</label>
+                    <label><input type="radio" name="wall" value="graphite"><span class="graphite"></span>Graphite</label>
+                </div>
+            </fieldset>
+            <div class="switches">
+                <label><span>Reduce motion<small id="system-motion" hidden>Enabled by your device</small></span><input type="checkbox" role="switch" name="motion"></label>
+                <label>24-hour clock<input type="checkbox" role="switch" name="clock24"></label>
+            </div>
+            <footer><button type="button" id="reset">Restore defaults</button><span role="status" id="save-note"></span></footer>
+        </form>
     </dialog>
 
     <dialog id="languageflag" aria-label="LanguageFlag">
@@ -161,17 +273,21 @@
             <p>I grouped options by task and added presets for recording, wireless connections and low latency. The preview updates as settings change, so you can see which flags each choice adds.</p>
         </article>
     </dialog>
-    <dialog id="about" aria-label="About me">
+    <dialog id="about" aria-label="About This Mac">
         <article class="pane">
-            <p class="role">iOS &amp; macOS Developer</p>
+            <img src="assets/bohdan.jpg" loading="lazy" width="108" height="108" alt="Bohdan Bochkovskyi">
             <h2>Bohdan Bochkovskyi</h2>
+            <p class="role">iOS &amp; macOS Developer</p>
             <p>I build tools for the small interruptions that add up over a day, like checking a keyboard layout or moving across a large screen to open an app.</p>
-            <h3>Native development</h3>
-            <p>I use Swift and SwiftUI for interfaces, and AppKit for Mac features like menu bar controls, keyboard shortcuts and floating windows.</p>
-            <h3>Testing and distribution</h3>
-            <p>My work includes testing layout changes and StoreKit purchases, publishing source on GitHub and distributing LanguageFlag through Homebrew.</p>
+            <dl>
+                <dt>Platforms</dt><dd>iOS and macOS</dd>
+                <dt>Development</dt><dd>Swift, SwiftUI, AppKit, StoreKit</dd>
+                <dt>Experience</dt><dd>Menu bar utilities, keyboard shortcuts, custom launchers and automated testing</dd>
+                <dt>Distribution</dt><dd>GitHub releases and Homebrew</dd>
+            </dl>
             <div class="actions">
                 <a href="cv/" class="primary">View CV</a>
+                <button data-window="finder">Projects</button>
                 <button data-window="contact">Contact me</button>
             </div>
         </article>

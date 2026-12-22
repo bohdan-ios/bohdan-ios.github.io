@@ -7,7 +7,7 @@
 
     const desktop = canvas.parentElement;
     const wide = matchMedia('(min-width: 1000px) and (min-height: 650px)');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduceMotion = () => document.documentElement.dataset.motion === 'reduce';
     const image = new Image();
     const dots = [];
     const size = 128;
@@ -118,13 +118,13 @@
         const ratio = Math.min(devicePixelRatio, 2, 2048 / Math.max(width, height));
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
-        if (!firstPaint || reduced.matches) {
+        if (!firstPaint || reduceMotion()) {
             for (const dot of dots) dot.dx = dot.dy = dot.vx = dot.vy = 0;
         } else {
             wake();
         }
         paint();
-        if (!reduced.matches) desktop.addEventListener('pointermove', scatter, { passive: true });
+        if (!reduceMotion()) desktop.addEventListener('pointermove', scatter, { passive: true });
     }
 
     const observer = new ResizeObserver(refresh);
@@ -136,7 +136,7 @@
 
     image.onload = refresh;
     wide.addEventListener('change', sync);
-    reduced.addEventListener('change', refresh);
+    new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ['data-motion'] });
     document.addEventListener('visibilitychange', sync);
     sync();
 })();

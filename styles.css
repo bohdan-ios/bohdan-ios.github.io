@@ -19,20 +19,18 @@
     --available: calc(100dvh - var(--top) - var(--bottom));
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
-        --text: #f6f9ff;
-        --secondary: #c2d1e3;
-        --paper: #142336;
-        --rule: #c2e1ff2e;
-        --subtle: #304863;
-        --blue: #92caff;
-        --action: #98ccff;
-        --on-action: #08243d;
-        --glass: rgb(14 32 52 / 90%);
-        --highlight: #ffffff26;
-    }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --text: #f6f9ff;
+    --secondary: #c2d1e3;
+    --paper: #142336;
+    --rule: #c2e1ff2e;
+    --subtle: #304863;
+    --blue: #92caff;
+    --action: #98ccff;
+    --on-action: #08243d;
+    --glass: rgb(14 32 52 / 90%);
+    --highlight: #ffffff26;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -41,9 +39,10 @@ body {
     color: var(--text);
     min-height: 100vh;
     min-height: 100svh;
-    background: radial-gradient(ellipse at 100% 0%, #88c5ec, transparent 53%),
+    --default-wall: radial-gradient(ellipse at 100% 0%, #88c5ec, transparent 53%),
         radial-gradient(ellipse at 10% 80%, #677ae0, transparent 55%),
         linear-gradient(145deg, #144e9a, #3a3479);
+    background: var(--default-wall);
     padding: var(--top) var(--right) var(--bottom) var(--left);
     display: flex;
     flex-direction: column;
@@ -51,6 +50,7 @@ body {
     -webkit-font-smoothing: antialiased;
     overflow-wrap: anywhere;
 }
+.original { background: var(--default-wall); background-attachment: scroll; }
 button, a { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 a { color: var(--blue); text-underline-offset: .18em; }
 button { border: 0; padding: 0; background: none; }
@@ -145,10 +145,10 @@ h1 { font-size: clamp(1.55rem, 7.2vw, 2.25rem); letter-spacing: -.042em; margin:
 
 @media (min-width: 1000px) and (min-height: 650px) {
     body {
-        background: #173b58 url("assets/wallpaper.webp") center/cover fixed no-repeat;
+        --default-wall: #173b58 url("assets/wallpaper.webp") center/cover fixed no-repeat;
         gap: 12px;
     }
-    .macos-desktop { display: block; position: fixed; inset: 0 auto 110px 0; width: 57%; }
+    .macos-desktop { display: block; position: fixed; inset: var(--menu-height) auto 110px 0; width: 57%; }
     .macos-desktop canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
     main {
         justify-content: flex-end; padding: 12px clamp(24px, 5.6vw, 155px) 0;
@@ -190,8 +190,8 @@ h1 { font-size: clamp(1.55rem, 7.2vw, 2.25rem); letter-spacing: -.042em; margin:
     .dock { row-gap: 10px; }
 }
 
-/* The browser owns focus, Escape and the stack of open windows. */
-html:has(dialog[open]) { overflow: hidden; }
+/* Shared window frame. */
+html:has(dialog:modal) { overflow: hidden; }
 dialog {
     position: fixed; inset: 0; margin: auto; padding: 0;
     width: min(580px, 100vw - var(--left) - var(--right)); max-width: none;
@@ -232,8 +232,6 @@ dialog.moved { margin: 0; inset: auto; left: var(--x); top: var(--y); }
 .preview { display: block; margin-top: 22px; width: 100%; height: auto; border-radius: 14px; }
 .contact-links { display: grid; margin-top: 16px; }
 .contact-links a { min-height: 44px; padding-block: 12px; border-top: 1px solid var(--rule); }
-#finder .pane { padding-block: 10px; }
-#finder .list > :first-child { border: none; }
 #bugs { --w: 600px; --h: 574px; }
 #flappy { --w: 550px; --h: 644px; }
 #runner { --w: 700px; --h: 494px; }

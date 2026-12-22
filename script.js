@@ -43,10 +43,42 @@
     email.textContent = 'bbigboh@gmail.com';
     email.href = 'mailto:' + email.textContent;
 
-    const allProjects = document.getElementById('all-projects');
-    for (const item of document.getElementById('projects').children) {
-        allProjects.append(item.cloneNode(true));
+    // Desktop windows can be rearranged independently. Compact layouts use
+    // native modal focus containment and stack child windows above their parent.
+    const stack = [];
+    const spotlight = document.getElementById('spotlight');
+    const menuBar = document.getElementById('menubar');
+    const gameFor = win => win && window[games[win.id]];
+    let activeGame;
+
+    function syncGame() {
+        const next = !spotlight.open && !document.hidden ? gameFor(stack.at(-1)) : null;
+        if (next === activeGame) return;
+        activeGame?.pause();
+        activeGame = next;
+        activeGame?.resume();
     }
+
+    function activate(win) {
+        const index = stack.indexOf(win);
+        if (index >= 0) stack.splice(index, 1);
+        stack.push(win);
+        stack.forEach((entry, i) => {
+            entry.style.zIndex = 10 + i;
+            entry.classList.toggle('front', entry === win);
+        });
+        syncGame();
+    }
+    new MutationObserver(syncGame).observe(spotlight, { attributeFilter: ['open'] });
+    document.addEventListener('visibilitychange', syncGame);
+    document.addEventListener('keydown', event => {
+        const top = stack.findLast(win => win.open);
+        if (!event.defaultPrevented && event.key === 'Escape' && !spotlight.open &&
+            top && !top.matches(':modal')) {
+            event.preventDefault();
+            top.close();
+        }
+    });
 
     async function startGame(win) {
         win.querySelector('.error')?.remove();
@@ -60,6 +92,8 @@
             if (win.id === 'bugs') game.start();
             else game.init();
             minimizeButton.disabled = false;
+            if (stack.at(-1) === win && !spotlight.open && !document.hidden) activeGame = game;
+            else game.pause();
         } catch {
             const error = document.createElement('p');
             error.className = 'error';
@@ -72,19 +106,44 @@
     }
 
     function openWindow(win) {
-        if (win.open) return;
+        if (win.open) {
+            // A Spotlight result can already be underneath another modal.
+            while (stack.at(-1) !== win && stack.at(-1)?.matches(':modal')) {
+                const above = stack.at(-1);
+                above.close();
+                detach(above);
+            }
+            activate(win);
+            win.focus({ preventScroll: true });
+            return;
+        }
         const tile = minimized.get(win);
         if (tile) {
             tile.remove();
             minimized.delete(win);
             shelf.hidden = !minimized.size;
         }
-        win.showModal();
-        if (!tile) win.querySelector('.pane')?.scrollTo(0, 0);
-        if (games[win.id]) {
-            if (tile) window[games[win.id]].resume();
-            else startGame(win);
+        if (desktop.matches && !document.querySelector('dialog:modal')) win.show();
+        else win.showModal();
+        activate(win);
+        if (!tile) {
+            win.querySelector('.pane')?.scrollTo(0, 0);
+            if (games[win.id]) startGame(win);
         }
+    }
+
+    function detach(win) {
+        const index = stack.indexOf(win);
+        if (index < 0) return;
+        stack.splice(index, 1);
+        win.classList.remove('front');
+        const top = stack.at(-1);
+        top?.classList.add('front');
+        syncGame();
+        if (minimized.has(win)) return;
+        gameFor(win)?.stop();
+        if (win.classList.contains('expanded')) maximize(win);
+        win.classList.remove('moved');
     }
 
     function minimize(win) {
@@ -96,10 +155,8 @@
         minimized.set(win, tile);
         shelf.append(tile);
         shelf.hidden = false;
-        if (games[win.id]) window[games[win.id]].pause();
         win.close();
-        // A nested project or game returns to the desktop when minimized.
-        document.querySelector('dialog[open]')?.close();
+        detach(win);
         tile.focus();
     }
 
@@ -124,7 +181,7 @@
         bar.addEventListener('pointermove', event => {
             if (!bar.hasPointerCapture(event.pointerId) || !offset) return;
             const x = Math.min(innerWidth - win.offsetWidth, Math.max(0, event.clientX - offset.x));
-            const y = Math.min(innerHeight - win.offsetHeight, Math.max(0, event.clientY - offset.y));
+            const y = Math.min(innerHeight - win.offsetHeight, Math.max(menuBar.offsetHeight, event.clientY - offset.y));
             win.style.setProperty('--x', x + 'px');
             win.style.setProperty('--y', y + 'px');
             win.classList.add('moved');
@@ -135,7 +192,7 @@
         });
     }
 
-    for (const win of document.querySelectorAll('dialog')) {
+    for (const win of document.querySelectorAll('dialog:not(#spotlight)')) {
         const bar = titlebar.content.firstElementChild.cloneNode(true);
         bar.querySelector('strong').textContent = win.getAttribute('aria-label');
         bar.querySelector('.close').addEventListener('click', () => win.close());
@@ -143,13 +200,15 @@
         bar.querySelector('.maximize').addEventListener('click', () => maximize(win));
         win.prepend(bar);
         enableDrag(win, bar);
-        win.addEventListener('close', () => {
-            if (win.open) return;
-            if (minimized.has(win)) return;
-            if (games[win.id]) window[games[win.id]]?.stop();
-            if (win.classList.contains('expanded')) maximize(win);
-            win.classList.remove('moved');
+        win.addEventListener('pointerdown', () => activate(win));
+        win.addEventListener('focusin', () => {
+            if (win.open && win !== stack.at(-1)) activate(win);
         });
+        win.addEventListener('close', () => {
+            if (!win.open) detach(win);
+        });
+    }
+    for (const win of document.querySelectorAll('dialog')) {
         win.addEventListener('click', event => {
             if (event.target !== win) return;
             const rect = win.getBoundingClientRect();
