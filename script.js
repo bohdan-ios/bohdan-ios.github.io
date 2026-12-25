@@ -87,10 +87,10 @@
         const minimize = win.querySelector('.minimize');
         minimize.disabled = true;
         try {
-            const { src, href, modelsSrc } = win.dataset;
+            const { src, href, modelsSrc, levelsSrc } = win.dataset;
             await Promise.all([
                 load(assets.arcadeSrc), load(assets.href, true),
-                load(src), href && load(href, true), modelsSrc && load(modelsSrc)
+                load(src), href && load(href, true), modelsSrc && load(modelsSrc), levelsSrc && load(levelsSrc)
             ]);
             // Closing or reopening the window discards this particular launch.
             if (!win.open || !status.isConnected) return;

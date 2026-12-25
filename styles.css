@@ -237,6 +237,7 @@ dialog.moved { margin: 0; inset: auto; left: var(--x); top: var(--y); }
 .preview { display: block; margin-top: 22px; width: 100%; height: auto; border-radius: 14px; }
 .contact-links { display: grid; margin-top: 16px; }
 .contact-links a { min-height: 44px; padding-block: 12px; border-top: 1px solid var(--rule); }
+#escape { --w: 620px; --h: 806px; }
 #isles { --w: 700px; --h: 764px; }
 #bugs { --w: 610px; --h: 610px; }
 #flappy { --w: 550px; --h: 704px; }

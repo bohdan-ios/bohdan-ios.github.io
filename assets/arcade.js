@@ -164,7 +164,7 @@
         }
 
         function pauseRound() {
-            if (mode === 'playing') showMenu('paused', 'Paused', 'Score ' + score, 'Resume');
+            if (mode === 'playing') showMenu('paused', 'Paused', game.pauseSummary?.() ?? 'Score ' + score, 'Resume');
         }
 
         function draw() {
@@ -262,6 +262,7 @@
             },
             resume() {
                 active = true;
+                if (game.autoStart && mode === 'start') begin();
                 focus();
             },
             stop() {
