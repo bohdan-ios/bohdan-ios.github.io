@@ -21,7 +21,7 @@ URLS = {
     "https://your-domain.com/": "https://languageflag.bohdanios.com/",
 }
 ALLOW = {
-    "bohdanios": ["index.html", "styles.css", "games.css", "cv", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets", "languageflag"],
+    "bohdanios": ["index.html", "styles.css", "games.css", "cv", "script.js", "bug-squasher.js", "flappy-swift.js", "swift-runner.js", "particle-bird.js", "favicon.svg", "assets", "languageflag", "colorescape"],
     "languageflag": ["index.html", "styles.css", "main.js", "app-icon.png", "macos-wallpaper.png", "flags"],
     "quickopenapp": ["index.html", "styles.css", "app-icon.png"],
     "scrcpy": ["index.html"],
