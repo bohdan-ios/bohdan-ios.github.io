@@ -10,6 +10,7 @@ My portfolio works like a Mac desktop. Open a window from the Dock or press <kbd
 
 - [LanguageFlag](https://languageflag.bohdanios.com/) shows the active keyboard layout when you switch languages. [Swift source](https://github.com/bohdan-ios/LanguageFlag)
 - [QuickOpenApp](https://quickopenapp.bohdanios.com/) opens a ring of apps around the pointer. [Demo and design](https://github.com/bohdan-ios/QuickOpenApp-Showcase)
+- [UnitDial](https://unitdial.bohdanios.com/) converts measurements in both directions and shows how far a value is above or below a limit.
 - [scrcpy Command Generator](https://scrcpy.bohdanios.com/) turns mirroring and recording options into a terminal command. [Source and examples](https://github.com/bohdan-ios/scrcpy-command-generator)
 
 ## Run locally
